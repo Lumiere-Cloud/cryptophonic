@@ -15,6 +15,7 @@ class App {
         this._fileEnded = false;
 
         this._bindUI();
+        this._bindStegoUI();
         this._startLoop();
     }
 
@@ -61,6 +62,100 @@ class App {
             hoverTime.style.display = 'block';
         });
         wrap.addEventListener('mouseleave', () => { hoverTime.style.display = 'none'; });
+    }
+
+    /* ========= Steganography ========= */
+
+    _bindStegoUI() {
+        document.getElementById('encodeBtn').addEventListener('click', () => this._stegoEncode());
+        document.getElementById('decodeBtn').addEventListener('click', () => this._stegoDecode());
+        document.getElementById('stegoFileInput').addEventListener('change', () => {
+            const el = document.getElementById('decodeResult');
+            el.style.display = 'none';
+        });
+    }
+
+    async _stegoEncode() {
+        const methodEl = document.getElementById('stegoMethod');
+        const msgEl = document.getElementById('stegoMessage');
+        const pwdEl = document.getElementById('stegoPassword');
+        const resultEl = document.getElementById('encodeResult');
+        const linkEl = document.getElementById('downloadLink');
+
+        resultEl.style.display = 'none';
+        linkEl.style.display = 'none';
+
+        if (!this.audioBuffer) {
+            resultEl.textContent = '请先在"音频文件"中加载一个音频文件';
+            resultEl.className = 'stego-result error';
+            resultEl.style.display = 'block';
+            return;
+        }
+        const msg = msgEl.value.trim();
+        if (!msg) {
+            resultEl.textContent = '请输入要隐藏的秘密消息';
+            resultEl.className = 'stego-result error';
+            resultEl.style.display = 'block';
+            return;
+        }
+
+        const methodKey = methodEl.value;
+        const password = pwdEl.value.trim() || null;
+
+        try {
+            const blob = AudioStego.encode(this.audioBuffer, msg, password, methodKey);
+
+            const url = URL.createObjectURL(blob);
+            linkEl.href = url;
+            linkEl.download = 'stego_' + methodKey.replace(/[^a-zA-Z0-9]/g, '_') + '.wav';
+            linkEl.textContent = '\u2B07 下载携带隐写的 WAV 文件 (' + (blob.size / 1024).toFixed(1) + ' KB)';
+            linkEl.style.display = 'inline-block';
+
+            resultEl.textContent = msg.length + ' 字节消息已成功嵌入（' + methodKey + '）';
+            resultEl.className = 'stego-result success';
+            resultEl.style.display = 'block';
+        } catch (err) {
+            resultEl.textContent = '编码失败: ' + err.message;
+            resultEl.className = 'stego-result error';
+            resultEl.style.display = 'block';
+        }
+    }
+
+    async _stegoDecode() {
+        const methodEl = document.getElementById('stegoDecodeMethod');
+        const pwdEl = document.getElementById('stegoDecodePassword');
+        const fileEl = document.getElementById('stegoFileInput');
+        const resultEl = document.getElementById('decodeResult');
+
+        resultEl.style.display = 'none';
+
+        const file = fileEl.files && fileEl.files[0];
+        if (!file) {
+            resultEl.textContent = '请先选择要解码的 WAV 文件';
+            resultEl.className = 'stego-result error';
+            resultEl.style.display = 'block';
+            return;
+        }
+
+        const methodKey = methodEl.value;
+        const password = pwdEl.value.trim() || null;
+
+        try {
+            const buf = await file.arrayBuffer();
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const audioBuffer = await audioCtx.decodeAudioData(buf);
+            audioCtx.close();
+
+            const message = AudioStego.decode(audioBuffer, password, methodKey);
+
+            resultEl.textContent = '解码成功: ' + message;
+            resultEl.className = 'stego-result success';
+            resultEl.style.display = 'block';
+        } catch (err) {
+            resultEl.textContent = '解码失败: ' + err.message;
+            resultEl.className = 'stego-result error';
+            resultEl.style.display = 'block';
+        }
     }
 
     _switchSource(source) {
