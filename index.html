@@ -10,143 +10,141 @@
 <div class="container">
     <header>
         <h1>&#9839; CryptoPhonic</h1>
-        <p>音频可视化 · 音乐与密码学教育平台</p>
+        <p>音乐与密码学教育平台</p>
     </header>
 
-    <div class="card">
-        <div class="source-selector" id="sourceSelector">
-            <button class="source-btn" data-source="osc">信号发生器</button>
-            <button class="source-btn active" data-source="file">音频文件</button>
-            <button class="source-btn" data-source="mic">麦克风</button>
-        </div>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="viz">&#9835; 音频可视化</button>
+        <button class="tab-btn" data-tab="stego">&#9839; 音频隐写术</button>
+    </div>
 
-        <!-- Oscillator controls -->
-        <div class="controls" id="oscControls">
-            <div class="control-row">
-                <label>频率</label>
-                <input type="range" id="freqSlider" min="30" max="2000" value="440" step="0.5">
-                <span class="value" id="freqDisplay">440.0 Hz</span>
+    <!-- ============ Tab: Visualization ============ -->
+    <div class="tab-content active" id="tabViz">
+        <div class="card">
+            <div class="source-selector" id="sourceSelector">
+                <button class="source-btn" data-source="osc">信号发生器</button>
+                <button class="source-btn active" data-source="file">音频文件</button>
             </div>
-            <div class="control-row" style="margin-top:10px">
-                <label>波形</label>
-                <div class="wave-types">
-                    <button class="wave-btn" data-wave="sine">正弦</button>
-                    <button class="wave-btn active" data-wave="square">方波</button>
-                    <button class="wave-btn" data-wave="sawtooth">锯齿</button>
-                    <button class="wave-btn" data-wave="triangle">三角</button>
+
+            <div class="controls" id="oscControls">
+                <div class="control-row">
+                    <label>频率</label>
+                    <input type="range" id="freqSlider" min="30" max="2000" value="440" step="0.5">
+                    <span class="value" id="freqDisplay">440.0 Hz</span>
+                </div>
+                <div class="control-row" style="margin-top:10px">
+                    <label>波形</label>
+                    <div class="wave-types">
+                        <button class="wave-btn" data-wave="sine">正弦</button>
+                        <button class="wave-btn active" data-wave="square">方波</button>
+                        <button class="wave-btn" data-wave="sawtooth">锯齿</button>
+                        <button class="wave-btn" data-wave="triangle">三角</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls active" id="fileControls">
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept="audio/*">
+                    <span class="file-name" id="fileName">选择音频文件</span>
+                </div>
+                <div class="file-playback" id="filePlayback">
+                    <div class="file-time-row">
+                        <span class="time-display">
+                            <span class="current" id="currentTime">0:00</span>
+                            <span class="sep">/</span>
+                            <span class="total" id="totalTime">0:00</span>
+                        </span>
+                    </div>
+                    <div class="overall-wrap" id="overallWrap">
+                        <canvas id="overallCanvas"></canvas>
+                        <div class="hover-time" id="hoverTime">0:00</div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- File controls -->
-        <div class="controls active" id="fileControls">
-            <div class="file-input-wrapper">
-                <input type="file" id="fileInput" accept="audio/*">
-                <span class="file-name" id="fileName">选择音频文件</span>
+        <div class="viz-grid">
+            <div class="viz-card">
+                <h3>波形图 <span>时域</span></h3>
+                <canvas id="waveformCanvas"></canvas>
             </div>
-            <div class="file-playback" id="filePlayback">
-                <div class="file-time-row">
-                    <span class="time-display">
-                        <span class="current" id="currentTime">0:00</span>
-                        <span class="sep">/</span>
-                        <span class="total" id="totalTime">0:00</span>
-                    </span>
-                </div>
-                <div class="overall-wrap" id="overallWrap">
-                    <canvas id="overallCanvas"></canvas>
-                    <div class="hover-time" id="hoverTime">0:00</div>
-                </div>
+            <div class="viz-card">
+                <h3>频谱图 <span>频域</span></h3>
+                <canvas id="spectrumCanvas"></canvas>
             </div>
         </div>
 
-        <!-- Mic controls -->
-        <div class="controls" id="micControls">
-            <button class="mic-btn" id="micToggle"><span class="dot"></span>开始录音</button>
+        <div class="info-bar">
+            <span>音高: <strong id="infoPitch">--</strong></span>
+            <span>峰值: <strong id="infoPeak">-- Hz</strong></span>
+            <span>FFT: <strong id="infoFft">2048</strong></span>
+            <span>采样率: <strong id="infoSampleRate">--</strong></span>
+            <span id="infoStatusWrap">状态: <strong id="infoStatus">就绪</strong></span>
+        </div>
+
+        <div class="transport">
+            <button class="transport-btn primary" id="playBtn">&#9654; 播放</button>
+            <button class="transport-btn" id="stopBtn">&#9632; 停止</button>
         </div>
     </div>
 
-    <div class="viz-grid">
-        <div class="viz-card">
-            <h3>波形图 <span>时域</span></h3>
-            <canvas id="waveformCanvas"></canvas>
-        </div>
-        <div class="viz-card">
-            <h3>频谱图 <span>频域</span></h3>
-            <canvas id="spectrumCanvas"></canvas>
-        </div>
-    </div>
+    <!-- ============ Tab: Steganography ============ -->
+    <div class="tab-content" id="tabStego">
+        <div class="card">
+            <div class="stego-grid">
+                <div class="stego-panel">
+                    <h4>&#128230; 编码嵌入</h4>
+                    <div class="stego-row">
+                        <label>嵌入方法</label>
+                        <select id="stegoMethod">
+                            <option>LSB (1-bit)</option>
+                            <option>LSB (2-bit)</option>
+                            <option>LSB (4-bit)</option>
+                            <option>Echo (50/120)</option>
+                            <option>Echo (80/200)</option>
+                            <option>Phase Coding</option>
+                        </select>
+                    </div>
+                    <div class="stego-row">
+                        <label>秘密消息</label>
+                        <textarea id="stegoMessage" placeholder="输入要隐藏的消息…"></textarea>
+                    </div>
+                    <div class="stego-row">
+                        <label>密码（可选，编码/解码需一致）</label>
+                        <input type="password" id="stegoPassword" placeholder="留空则不加密">
+                    </div>
+                    <div class="stego-row">
+                        <button class="stego-btn primary" id="encodeBtn">&#9654; 编码嵌入</button>
+                    </div>
+                    <div id="encodeResult" class="stego-result" style="display:none"></div>
+                    <a id="downloadLink" class="stego-download" style="display:none">&#10515; 下载携带隐写的 WAV 文件</a>
+                </div>
 
-    <div class="info-bar">
-        <span>音高: <strong id="infoPitch">--</strong></span>
-        <span>峰值: <strong id="infoPeak">-- Hz</strong></span>
-        <span>FFT: <strong id="infoFft">2048</strong></span>
-        <span>采样率: <strong id="infoSampleRate">--</strong></span>
-        <span id="infoStatusWrap">状态: <strong id="infoStatus">就绪</strong></span>
-    </div>
-
-    <div class="transport">
-        <button class="transport-btn primary" id="playBtn">&#9654; 播放</button>
-        <button class="transport-btn" id="stopBtn">&#9632; 停止</button>
-    </div>
-
-    <!-- === Steganography Module === -->
-    <div class="card stego-section">
-        <div class="section-title"><span>&#9839;</span> 音频隐写术 <span style="font-size:11px;font-weight:400;color:#9ca3af;background:#f3f4f6;padding:1px 8px;border-radius:4px">模块二</span></div>
-
-        <div class="stego-grid">
-            <!-- Encode Panel -->
-            <div class="stego-panel">
-                <h4>&#128230; 编码嵌入</h4>
-                <div class="stego-row">
-                    <label>嵌入方法</label>
-                    <select id="stegoMethod">
-                        <option>LSB (1-bit)</option>
-                        <option>LSB (2-bit)</option>
-                        <option>LSB (4-bit)</option>
-                        <option>Echo (50/120)</option>
-                        <option>Echo (80/200)</option>
-                        <option>Phase Coding</option>
-                    </select>
+                <div class="stego-panel">
+                    <h4>&#128269; 解码提取</h4>
+                    <div class="stego-row">
+                        <label>解码方法</label>
+                        <select id="stegoDecodeMethod">
+                            <option>Auto Detect</option>
+                            <option>LSB (1-bit)</option>
+                            <option>LSB (2-bit)</option>
+                            <option>LSB (4-bit)</option>
+                            <option>Echo (50/120)</option>
+                            <option>Echo (80/200)</option>
+                            <option>Phase Coding</option>
+                        </select>
+                    </div>
+                    <div class="stego-row">
+                        <label>密码（与编码时一致）</label>
+                        <input type="password" id="stegoDecodePassword" placeholder="留空则不加密">
+                    </div>
+                    <div class="stego-row stego-file-row">
+                        <input type="file" id="stegoFileInput" accept=".wav,audio/wav">
+                        <button class="stego-btn primary" id="decodeBtn">&#9654; 解码</button>
+                    </div>
+                    <div id="decodeResult" class="stego-result" style="display:none"></div>
                 </div>
-                <div class="stego-row">
-                    <label>秘密消息</label>
-                    <textarea id="stegoMessage" placeholder="输入要隐藏的消息…"></textarea>
-                </div>
-                <div class="stego-row">
-                    <label>密码（可选，编码/解码需一致）</label>
-                    <input type="password" id="stegoPassword" placeholder="留空则不加密">
-                </div>
-                <div class="stego-row">
-                    <button class="stego-btn primary" id="encodeBtn">&#9654; 编码嵌入</button>
-                </div>
-                <div id="encodeResult" class="stego-result" style="display:none"></div>
-                <a id="downloadLink" class="stego-download" style="display:none">&#10515; 下载携带隐写的 WAV 文件</a>
-            </div>
-
-            <!-- Decode Panel -->
-            <div class="stego-panel">
-                <h4>&#128269; 解码提取</h4>
-                <div class="stego-row">
-                    <label>解码方法</label>
-                    <select id="stegoDecodeMethod">
-                        <option>Auto Detect</option>
-                        <option>LSB (1-bit)</option>
-                        <option>LSB (2-bit)</option>
-                        <option>LSB (4-bit)</option>
-                        <option>Echo (50/120)</option>
-                        <option>Echo (80/200)</option>
-                        <option>Phase Coding</option>
-                    </select>
-                </div>
-                <div class="stego-row">
-                    <label>密码（与编码时一致）</label>
-                    <input type="password" id="stegoDecodePassword" placeholder="留空则不加密">
-                </div>
-                <div class="stego-row stego-file-row">
-                    <input type="file" id="stegoFileInput" accept=".wav,audio/wav">
-                    <button class="stego-btn primary" id="decodeBtn">&#9654; 解码</button>
-                </div>
-                <div id="decodeResult" class="stego-result" style="display:none"></div>
             </div>
         </div>
     </div>

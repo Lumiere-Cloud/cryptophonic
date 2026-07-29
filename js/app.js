@@ -13,10 +13,31 @@ class App {
         this.currentSource = 'file';
         this._overview = null;
         this._fileEnded = false;
+        this.currentTab = 'viz';
 
         this._bindUI();
+        this._bindTabs();
         this._bindStegoUI();
         this._startLoop();
+    }
+
+    _bindTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                if (tab === this.currentTab) return;
+                this.currentTab = tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+                if (tab === 'stego' && this.engine.isPlaying) {
+                    this.engine.stop('keepLoaded');
+                    this._updateTransport(false);
+                    document.getElementById('infoStatus').textContent = '切换至隐写模块';
+                }
+            });
+        });
     }
 
     _bindUI() {
@@ -44,8 +65,6 @@ class App {
         });
 
         document.getElementById('fileInput').addEventListener('change', e => this._loadFile(e.target.files[0]));
-
-        document.getElementById('micToggle').addEventListener('click', () => this._toggleMic());
 
         document.getElementById('playBtn').addEventListener('click', () => this._togglePlay());
         document.getElementById('stopBtn').addEventListener('click', () => this._stop());
@@ -86,7 +105,7 @@ class App {
         linkEl.style.display = 'none';
 
         if (!this.audioBuffer) {
-            resultEl.textContent = '请先在"音频文件"中加载一个音频文件';
+            resultEl.textContent = '请先在"音频可视化"中加载一个音频文件';
             resultEl.className = 'stego-result error';
             resultEl.style.display = 'block';
             return;
@@ -164,7 +183,6 @@ class App {
         document.querySelectorAll('.controls').forEach(c => c.classList.remove('active'));
         if (source === 'osc') document.getElementById('oscControls').classList.add('active');
         else if (source === 'file') document.getElementById('fileControls').classList.add('active');
-        else if (source === 'mic') document.getElementById('micControls').classList.add('active');
 
         if (source !== 'file') {
             document.getElementById('filePlayback').classList.remove('active');
@@ -174,9 +192,6 @@ class App {
 
         document.getElementById('infoStatus').textContent = '就绪';
         this._updateTransport(false);
-        const micBtn = document.getElementById('micToggle');
-        micBtn.classList.remove('active');
-        micBtn.innerHTML = '<span class="dot"></span>开始录音';
     }
 
     async _loadFile(file) {
@@ -202,29 +217,7 @@ class App {
         }
     }
 
-    _toggleMic() {
-        const btn = document.getElementById('micToggle');
-        if (btn.classList.contains('active')) {
-            this.engine.stop();
-            btn.classList.remove('active');
-            btn.innerHTML = '<span class="dot"></span>开始录音';
-            document.getElementById('infoStatus').textContent = '就绪';
-            this._updateTransport(false);
-        } else {
-            this.engine.startMic().then(ok => {
-                if (ok) {
-                    btn.classList.add('active');
-                    btn.innerHTML = '<span class="dot"></span>停止录音';
-                    document.getElementById('infoStatus').textContent = '录音中';
-                    this._updateTransport(true);
-                } else { alert('无法访问麦克风'); }
-            });
-        }
-    }
-
     _togglePlay() {
-        const btn = document.getElementById('playBtn');
-        if (this.currentSource === 'mic') return;
         if (this.currentSource === 'osc') {
             if (this.engine.isPlaying) { this.engine.stop(); this._updateTransport(false); document.getElementById('infoStatus').textContent = '已停止'; }
             else {
@@ -258,14 +251,10 @@ class App {
         this._fileEnded = false;
         document.getElementById('infoStatus').textContent = '已停止';
         this._updateTransport(false);
-        const micBtn = document.getElementById('micToggle');
-        micBtn.classList.remove('active');
-        micBtn.innerHTML = '<span class="dot"></span>开始录音';
     }
 
     _updateTransport(playing) {
         const btn = document.getElementById('playBtn');
-        if (this.currentSource === 'mic') { btn.disabled = true; btn.textContent = '▶ 播放'; return; }
         btn.disabled = false;
         btn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
     }

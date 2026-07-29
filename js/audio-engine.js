@@ -8,8 +8,6 @@ class AudioEngine {
         this._oscNode = null;
         this._oscGain = null;
         this._bufferSource = null;
-        this._micStream = null;
-        this._micSource = null;
 
         this._loadedBuffer = null;
         this._startWallTime = 0;
@@ -109,27 +107,6 @@ class AudioEngine {
         return slice;
     }
 
-    /* ---- Microphone ---- */
-    async startMic() {
-        this._ensureCtx();
-        this.stop();
-        this.sourceType = 'mic';
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            this._micStream = stream;
-            this._micSource = this.ctx.createMediaStreamSource(stream);
-            this._micSource.connect(this.analyser);
-            this.analyser.connect(this.ctx.destination);
-            this.isPlaying = true;
-            return true;
-        } catch (e) { return false; }
-    }
-
-    _stopMic() {
-        if (this._micStream) { this._micStream.getTracks().forEach(t => t.stop()); this._micStream = null; }
-        if (this._micSource) { this._micSource.disconnect(); this._micSource = null; }
-    }
-
     /* ---- Common ---- */
     getTimeDomain() {
         if (!this.analyser) return new Float64Array(0);
@@ -144,7 +121,6 @@ class AudioEngine {
         if (this._oscNode) { try { this._oscNode.stop(); } catch(e) {} this._oscNode.disconnect(); this._oscNode = null; }
         if (this._oscGain) { this._oscGain.disconnect(); this._oscGain = null; }
         if (this._bufferSource) { try { this._bufferSource.stop(); } catch(e) {} this._bufferSource.disconnect(); this._bufferSource = null; }
-        this._stopMic();
         if (this.analyser) { try { this.analyser.disconnect(); } catch(e) {} }
         this.isPlaying = false;
         this.sourceType = keepLoaded === 'keepLoaded' ? 'buffer' : null;
