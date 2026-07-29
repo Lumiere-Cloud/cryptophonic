@@ -374,6 +374,9 @@ class AudioStego {
                 const mag = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
                 if (bits[i] === 0) { re[k] = mag; im[k] = 0; }
                 else { re[k] = -mag; im[k] = 0; }
+                const k2 = frameSize - k;
+                re[k2] = re[k];
+                im[k2] = -im[k];
             }
 
             fft._fft(re, im, true);
