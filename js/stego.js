@@ -84,6 +84,25 @@ class AudioStego {
         return new TextDecoder().decode(decrypted);
     }
 
+    static decodeDetailed(audioBuffer, password, methodKey) {
+        if (methodKey === 'Auto Detect') {
+            const order = ['LSB (1-bit)', 'LSB (2-bit)', 'LSB (4-bit)',
+                           'Echo (50/120)', 'Echo (80/200)', 'Phase Coding'];
+            const errors = [];
+            for (const key of order) {
+                try {
+                    const message = AudioStego.decode(audioBuffer, password, key);
+                    return { message, methodName: key };
+                } catch (e) {
+                    errors.push(key + ': ' + e.message);
+                }
+            }
+            throw new Error('All methods failed:\n' + errors.join('\n'));
+        }
+        const message = AudioStego.decode(audioBuffer, password, methodKey);
+        return { message, methodName: methodKey };
+    }
+
     static _decodeAuto(audioBuffer, password) {
         const order = ['LSB (1-bit)', 'LSB (2-bit)', 'LSB (4-bit)',
                        'Echo (50/120)', 'Echo (80/200)', 'Phase Coding'];

@@ -91,61 +91,103 @@
 
     <!-- ============ Tab: Steganography ============ -->
     <div class="tab-content" id="tabStego">
-        <div class="card">
-            <div class="stego-grid">
-                <div class="stego-panel">
-                    <h4>&#128230; 编码嵌入</h4>
-                    <div class="stego-row">
-                        <label>嵌入方法</label>
-                        <select id="stegoMethod">
-                            <option>LSB (1-bit)</option>
-                            <option>LSB (2-bit)</option>
-                            <option>LSB (4-bit)</option>
-                            <option>Echo (50/120)</option>
-                            <option>Echo (80/200)</option>
-                            <option>Phase Coding</option>
-                        </select>
+        <div class="stego-grid">
+
+            <!-- Encode Panel -->
+            <div class="stego-panel">
+                <h4>&#128230; 编码嵌入</h4>
+
+                <div class="stego-row">
+                    <label>载体音频</label>
+                    <div class="stego-file-row">
+                        <input type="file" id="stegoEncodeFile" accept="audio/*">
                     </div>
-                    <div class="stego-row">
-                        <label>秘密消息</label>
-                        <textarea id="stegoMessage" placeholder="输入要隐藏的消息…"></textarea>
+                    <div class="stego-audio-info" id="stegoEncodeInfo" style="display:none">
+                        <span>时长 <strong id="encInfoDuration">--</strong></span>
+                        <span class="label">|</span>
+                        <span>采样率 <strong id="encInfoSampleRate">--</strong></span>
+                        <span class="label">|</span>
+                        <span>声道 <strong id="encInfoChannels">--</strong></span>
+                        <span class="label">|</span>
+                        <span>长度 <strong id="encInfoSamples">--</strong></span>
                     </div>
-                    <div class="stego-row">
-                        <label>密码（可选，编码/解码需一致）</label>
-                        <input type="password" id="stegoPassword" placeholder="留空则不加密">
-                    </div>
-                    <div class="stego-row">
-                        <button class="stego-btn primary" id="encodeBtn">&#9654; 编码嵌入</button>
-                    </div>
-                    <div id="encodeResult" class="stego-result" style="display:none"></div>
-                    <a id="downloadLink" class="stego-download" style="display:none">&#10515; 下载携带隐写的 WAV 文件</a>
                 </div>
 
-                <div class="stego-panel">
-                    <h4>&#128269; 解码提取</h4>
-                    <div class="stego-row">
-                        <label>解码方法</label>
-                        <select id="stegoDecodeMethod">
-                            <option>Auto Detect</option>
-                            <option>LSB (1-bit)</option>
-                            <option>LSB (2-bit)</option>
-                            <option>LSB (4-bit)</option>
-                            <option>Echo (50/120)</option>
-                            <option>Echo (80/200)</option>
-                            <option>Phase Coding</option>
-                        </select>
-                    </div>
-                    <div class="stego-row">
-                        <label>密码（与编码时一致）</label>
-                        <input type="password" id="stegoDecodePassword" placeholder="留空则不加密">
-                    </div>
-                    <div class="stego-row stego-file-row">
-                        <input type="file" id="stegoFileInput" accept=".wav,audio/wav">
-                        <button class="stego-btn primary" id="decodeBtn">&#9654; 解码</button>
-                    </div>
-                    <div id="decodeResult" class="stego-result" style="display:none"></div>
+                <div class="stego-row">
+                    <label>嵌入方法</label>
+                    <select id="stegoMethod">
+                        <option>LSB (1-bit)</option>
+                        <option>LSB (2-bit)</option>
+                        <option>LSB (4-bit)</option>
+                        <option>Echo (50/120)</option>
+                        <option>Echo (80/200)</option>
+                        <option>Phase Coding</option>
+                    </select>
                 </div>
+
+                <div class="stego-row">
+                    <label>密码（可选）</label>
+                    <input type="password" id="stegoPassword" placeholder="留空则不加密">
+                </div>
+
+                <div class="stego-row">
+                    <label>秘密消息</label>
+                    <textarea id="stegoMessage" placeholder="输入要隐藏的消息…"></textarea>
+                </div>
+
+                <div class="stego-row">
+                    <button class="stego-btn primary" id="encodeBtn">&#9654; 编码嵌入</button>
+                </div>
+
+                <div id="encodeResult" class="stego-result-box" style="display:none"></div>
+                <a id="downloadLink" class="stego-download" style="display:none">&#10515; 下载携带隐写的 WAV 文件</a>
             </div>
+
+            <!-- Decode Panel -->
+            <div class="stego-panel">
+                <h4>&#128269; 解码提取</h4>
+
+                <div class="stego-row">
+                    <label>隐写音频</label>
+                    <div class="stego-file-row">
+                        <input type="file" id="stegoDecodeFile" accept=".wav,audio/wav">
+                    </div>
+                    <div class="stego-audio-info" id="stegoDecodeInfo" style="display:none">
+                        <span>时长 <strong id="decInfoDuration">--</strong></span>
+                        <span class="label">|</span>
+                        <span>采样率 <strong id="decInfoSampleRate">--</strong></span>
+                        <span class="label">|</span>
+                        <span>声道 <strong id="decInfoChannels">--</strong></span>
+                        <span class="label">|</span>
+                        <span>长度 <strong id="decInfoSamples">--</strong></span>
+                    </div>
+                </div>
+
+                <div class="stego-row">
+                    <label>解码方法</label>
+                    <select id="stegoDecodeMethod">
+                        <option>Auto Detect</option>
+                        <option>LSB (1-bit)</option>
+                        <option>LSB (2-bit)</option>
+                        <option>LSB (4-bit)</option>
+                        <option>Echo (50/120)</option>
+                        <option>Echo (80/200)</option>
+                        <option>Phase Coding</option>
+                    </select>
+                </div>
+
+                <div class="stego-row">
+                    <label>密码</label>
+                    <input type="password" id="stegoDecodePassword" placeholder="与编码时设置的密码一致">
+                </div>
+
+                <div class="stego-row">
+                    <button class="stego-btn primary" id="decodeBtn">&#9654; 解码提取</button>
+                </div>
+
+                <div id="decodeResult" style="display:none"></div>
+            </div>
+
         </div>
     </div>
 </div>

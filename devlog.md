@@ -6,7 +6,7 @@ CryptoPhonic 是一个面向密码科学与技术、信息安全专业大学新�
 
 **核心理念**：音乐天然具有"编码-传输-解码"的通信模型，与密码学的信息处理流程高度同构。将抽象密码概念映射到听觉体验，降低认知门槛，激发学习兴趣。
 
-**技术约束**：纯原生 JavaScript（零依赖）、Web Audio API、Canvas 2D，单 HTML 文件即可运行。
+**技术约束**：纯原生 JavaScript（零依赖）、Web Audio API、Canvas 2D，浏览器打开即用。
 
 ---
 
@@ -14,24 +14,19 @@ CryptoPhonic 是一个面向密码科学与技术、信息安全专业大学新�
 
 ```
 cryptophonic/
-├── index.html              # 单页入口
+├── index.html              # 入口（HTML 骨架）
+├── README.md               # 项目文档
+├── devlog.md               # 设计文档 & 开发日志
 ├── css/
-│   └── style.css           # 全部样式（无框架）
+│   └── style.css           # 全部样式（浅色主题，响应式布局）
 └── js/
-    ├── app.js              # 主控制器、路由
-    ├── audio-engine.js     # Web Audio 引擎封装
-    ├── visualizer.js       # 通用可视化模块
-    ├── modules/
-    │   ├── steganography.js # 音频隐写（LSB 嵌入/提取）
-    │   ├── hashing.js       # 音乐哈希（感知哈希 + 指纹）
-    │   ├── codebook.js      # 音乐密码本
-    │   └── substitution.js  # 单表 & 多表替代密码
-    └── utils/
-        ├── fft.js           # 简易 FFT 实现（不依赖第三方）
-        └── notation.js      # 音符/音高工具函数
+    ├── fft.js              # 自实现 FFT（Cooley-Tukey 基-2 蝶形算法 + Hann 窗口）
+    ├── utils.js            # 工具函数（formatTime、PitchDetector、波形预计算）
+    ├── audio-engine.js     # Web Audio API 引擎封装（振荡器 + 音频文件播放）
+    ├── visualizer.js       # 可视化渲染（波形图 + 频谱图 + 整体波形 + 游标）
+    ├── stego.js            # 音频隐写引擎（LSB / Echo / Phase Coding）
+    └── app.js              # 主控制器、Tab 路由、UI 绑定、动画主循环
 ```
-
-实际交付为单 HTML 文件内嵌所有模块，以 Tampermonkey / 浏览器直接打开即可使用。
 
 ---
 
@@ -44,7 +39,7 @@ cryptophonic/
 - **波形图**（时域）：Canvas 绘制 PCM 采样点，实时滚动
 - **频谱图**（频域）：自实现 FFT → 频谱瀑布图
 - **音高轨迹**：基频检测（自相关法），展示旋律轮廓
-- **交互**：麦克风实时输入 / 预置音频文件 / 正弦波发生器
+- **交互**：预置音频文件 / 正弦波发生器
 
 **密码学映射**：将密文比特流可视化为音频信号，直观展示"信号"与"噪声"的边界。
 
@@ -56,12 +51,21 @@ cryptophonic/
 
 | 方法 | 原理 | 容量 | 鲁棒性 | 可听性 |
 |------|------|------|--------|--------|
-| **LSB 替换** | 修改采样点最低 1~2 bit | 高 | 极低 | 几乎透明 |
-| **相位编码** | 在相位中嵌入数据 | 低 | 中等 | 透明 |
+| **LSB 替换** | 修改采样点最低 1~4 bit | 高 | 极低 | 几乎透明 |
+| **相位编码** | 在 FFT 相位中嵌入数据 | 低 | 中等 | 透明 |
 | **回声隐藏** | 在回声延迟中编码比特 | 中 | 低 | 透明 |
 
-- **演示流程**：输入秘密文本 → 选择隐写算法 → 生成携带音频 → 频谱对比（原音频 vs 隐写音频）→ 提取验证
-- **对抗演示**：添加噪声/压缩 → 观察哪些算法仍然可提取 → 理解鲁棒性概念
+**协议设计**（`stego.js`）：
+- 自定义载荷协议：`[MAGIC(0xAE)][Flags(methodId+hasPwd)][Length(2B)][Checksum(XOR)][Payload]`
+- 可选 XOR 加密：密码通过确定性散列派生 32 字节密钥
+- LSB 支持密码洗牌采样顺序（Fisher-Yates + 种子 PRNG）
+- 解码端支持 Auto Detect：逐方法尝试，校验 MAGIC + Checksum
+- Phase Coding 存在 Hermitian 对称性隐患，需在编码端同步修改共轭 bin
+
+**UI 交互**：
+- 独立分页 Tab，与可视化模块隔离
+- 编码面板：载体音频 → 选择方法 → 密码(可选) → 消息 → 生成下载 WAV
+- 解码面板：隐写音频 → 选择方法(或自动) → 密码 → 显示消息 + 编码方法
 
 ### 3. 音乐哈希（Music Hashing）
 
@@ -117,11 +121,11 @@ cryptophonic/
 
 ```
 第一周：音频可视化 → 理解"信号"概念
-第二周：音乐哈希 → 理解"指纹"与"单向函数"
-第三周：音乐密码本 → 理解"编码"与"密钥"
-第四周：单表替代 → 理解"替换"与"频率分析"
-第五周：多表替代 → 理解"密钥扩散"
-第六周：音频隐写 → 理解"隐蔽信道"
+第二周：音频隐写术 → 理解"隐蔽信道"
+第三周：音乐哈希（规划） → 理解"指纹"与"单向函数"
+第四周：音乐密码本（规划） → 理解"编码"与"密钥"
+第五周：替代密码（规划） → 理解"替换"与"频率分析"
+第六周：组合应用（规划） → 综合实践
 期末项目：设计一个"音乐密信"——用隐写+替代组合传递秘密信息
 ```
 
@@ -136,19 +140,26 @@ cryptophonic/
 ### Web Audio API 管线
 
 ```
-AudioBufferSourceNode / MediaStreamSource
+AudioBufferSourceNode / OscillatorNode
     → AnalyserNode (时域/频域数据)
-    → ScriptProcessorNode / AudioWorklet (自定义处理)
-    → 隐写编码/解码
-    → AudioBuffer (导出)
-    → AudioContext.destination (播放)
+    → Canvas 2D (实时可视化)
+AudioBuffer → Stego.encode() → WAV Blob (隐写编码)
+WAV File → AudioContext.decodeAudioData() → Stego.decode() → String (隐写解码)
+```
+
+### 隐写协议设计
+
+```
+载荷格式: [0xAE][Flags][Len_H][Len_L][Checksum][Encrypted_Payload]
+  Flags: bit[7] = hasPassword, bit[5:0] = methodId
+  Checksum: XOR over payload bytes
+  加密: XOR with 32-byte derived key (password → deterministic hash)
 ```
 
 ### 零依赖策略
 
 - 全部 UI 用原生 DOM API + CSS Flex/Grid
 - 无 Webpack/Rollup，ES Module 或 IIFE
-- 可使用 `<script type="module">` 组织代码
 
 ---
 
@@ -200,9 +211,56 @@ AudioBufferSourceNode / MediaStreamSource
 - **播放完毕处理**：自动停止，重置播放按钮，光标停在结尾，再次点击从头播放
 - **hover 提示**：鼠标悬停整体波形时显示该位置的时间
 
+### 2026-07-27 — 代码模块化 & README
+
+- 将单文件 `index.html`（1028 行）拆分为多文件结构：
+  - `css/style.css`：全部样式
+  - `js/fft.js`：FFT + Hann 窗口
+  - `js/utils.js`：formatTime、PitchDetector、computeWaveformOverview
+  - `js/audio-engine.js`：AudioEngine 类
+  - `js/visualizer.js`：Visualizer 类
+  - `js/app.js`：App 主控制器 + 启动
+- 修复拆分引入的 bug：`visualizer.js` 中 `magData[idx]` → `magData[peakIdx]`
+- 编写 `README.md`
+
+### 2026-07-28 — 音频隐写模块（模块二）集成
+
+- 集成 `AudioStego` 类为 `js/stego.js`（415 行），实现三种隐写方法：
+  - **LSB 替换**：1/2/4-bit，支持密码洗牌采样位置
+  - **回声隐藏**：两种延迟配置（50/120、80/200）
+  - **相位编码**：FFT 帧内低频相位调制
+- 实现自定义载荷协议：MAGIC + Flags + Length + Checksum + Payload
+- 可选 XOR 加密：密码 → 确定性散列 → 32 字节密钥
+- 解码端支持 Auto Detect：按序尝试全部方法，校验 MAGIC/Checksum
+- 在 `index.html` 中添加隐写 UI 卡片，`app.js` 中添加 `_bindStegoUI` / `_stegoEncode` / `_stegoDecode`
+- Phase Coding 使用 `js/fft.js` 的 FFT 类
+
+### 2026-07-29 — 修复 Phase Coding 编码 Bug
+
+- **问题**：`_encodePhase` 在 FFT 后修改低频 bins (2-50) 时未维护 Hermitian 对称性（`X[k] = conj(X[N-k])`），导致 IFFT 输出复数信号且只取了实部，相位信息被污染，解码时无法正确读取
+- **修复**：在 `stego.js:377-379` 为每个修改的 bin `k` 同步设置 `re[N-k] = re[k]`、`im[N-k] = -im[k]`
+
+### 2026-07-29 — UI 重构：删除麦克风 + 分页导航 + 隐写页面优化
+
+- **删除麦克风音源**：
+  - 移除 CSS 中 `.mic-btn`、`.dot`、`@keyframes pulse` 样式
+  - 移除 HTML 中麦克风按钮和 `#micControls` 面板
+  - 移除 `audio-engine.js` 中 `_micStream`/`_micSource`、`startMic()`/`_stopMic()` 方法
+  - 移除 `app.js` 中 `_toggleMic()` 及所有 `mic` 条件分支
+- **新增 Tab 分页导航**：
+  - `♩ 音频可视化` / `♯ 音频隐写术` 两个 Tab
+  - 可视化内容包裹在 `#tabViz`，隐写内容包裹在 `#tabStego`
+  - `_bindTabs()` 处理切换，切到隐写页时自动暂停播放
+- **隐写页面重新设计**：
+  - 编码面板：独立文件选择器 + 音频信息栏（时长/采样率/声道/长度）+ 方法/密码/消息 + 下载链接
+  - 解码面板：独立文件选择器 + 音频信息栏 + 方法(含Auto Detect)/密码 + 解码结果含编码方法名
+  - 编码/解码各自维护独立的 AudioBuffer，互不干扰
+- **新增 `AudioStego.decodeDetailed()`**：返回 `{ message, methodName }`，解码时可展示具体编码方法
+- 新增 `_escapeHtml()` 防止解码消息 XSS
+- 更新 `README.md` 和 `devlog.md` 反映当前状态
+
 ### 待办
 
-- [ ] 模块二：音频隐写术（LSB / 相位编码 / 回声隐藏）
 - [ ] 模块三：音乐哈希（频谱峰值指纹 + 感知哈希）
 - [ ] 模块四：音乐密码本（音高-字符映射 + 可编程码本）
 - [ ] 模块五：单表 & 多表替代密码（凯撒 / 仿射 / 维吉尼亚）

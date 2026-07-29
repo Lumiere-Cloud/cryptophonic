@@ -144,42 +144,45 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
 /* === Steganography === */
 .stego-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .stego-panel {
-    background: #fff; border-radius: 12px; padding: 16px;
+    background: #fff; border-radius: 12px; padding: 20px;
     border: 1px solid rgba(0,0,0,0.06);
 }
 .stego-panel h4 {
-    font-size: 14px; font-weight: 600; color: #374151;
-    margin-bottom: 12px; padding-bottom: 8px;
-    border-bottom: 1px solid #f3f4f6;
+    font-size: 15px; font-weight: 600; color: #1a1a2e;
+    margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
 }
 
-.stego-row { margin-bottom: 10px; }
+.stego-row { margin-bottom: 14px; }
+.stego-row:last-child { margin-bottom: 0; }
 .stego-row label {
     display: block; font-size: 12px; font-weight: 500;
-    color: #6b7280; margin-bottom: 4px;
+    color: #6b7280; margin-bottom: 5px;
 }
 .stego-row select,
 .stego-row input[type="password"],
 .stego-row input[type="text"] {
-    width: 100%; padding: 7px 10px; font-size: 13px;
+    width: 100%; padding: 8px 10px; font-size: 13px;
     border: 1.5px solid #e0e3eb; border-radius: 6px;
     background: #fff; color: #374151; font-family: inherit;
     outline: none; transition: border-color 0.15s;
 }
 .stego-row select:focus,
 .stego-row input:focus { border-color: #4f46e5; }
-
 .stego-row textarea {
     width: 100%; padding: 8px 10px; font-size: 13px;
     border: 1.5px solid #e0e3eb; border-radius: 6px;
     background: #fff; color: #374151; font-family: inherit;
-    resize: vertical; min-height: 56px; outline: none;
+    resize: vertical; min-height: 64px; outline: none;
     transition: border-color 0.15s;
 }
 .stego-row textarea:focus { border-color: #4f46e5; }
+.stego-row textarea:disabled {
+    background: #f9fafb; color: #6b7280; cursor: default;
+}
 
 .stego-btn {
-    padding: 7px 18px; border: 1.5px solid #e0e3eb;
+    padding: 8px 20px; border: 1.5px solid #e0e3eb;
     border-radius: 6px; background: #fff; font-size: 13px;
     font-weight: 500; cursor: pointer; color: #374151;
     transition: all 0.15s; font-family: inherit;
@@ -188,17 +191,31 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
 .stego-btn.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
 .stego-btn.primary:hover { background: #4338ca; }
 .stego-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.stego-btn.danger { background: #f43f5e; color: #fff; border-color: #f43f5e; }
-.stego-btn.danger:hover { background: #e11d48; }
 
-.stego-result {
-    margin-top: 10px; padding: 8px 12px;
-    border-radius: 6px; font-size: 12px;
-    background: #f8f9fc; color: #374151;
-    word-break: break-all; max-height: 80px; overflow-y: auto;
+.stego-file-row { display: flex; align-items: center; gap: 8px; }
+.stego-file-row input[type="file"] {
+    font-size: 12px; color: #374151; flex: 1;
 }
-.stego-result.success { background: #ecfdf5; color: #065f46; }
-.stego-result.error { background: #fef2f2; color: #991b1b; }
+
+/* audio info bar */
+.stego-audio-info {
+    display: flex; flex-wrap: wrap; gap: 6px 16px;
+    margin-top: 6px; padding: 6px 10px;
+    background: #f8f9fc; border-radius: 6px;
+    font-size: 11px; color: #6b7280;
+}
+.stego-audio-info strong { color: #374151; font-weight: 600; }
+.stego-audio-info .label { color: #9ca3af; }
+
+/* result area */
+.stego-result-box {
+    margin-top: 0; padding: 10px 12px;
+    border-radius: 6px; font-size: 12px; line-height: 1.6;
+    word-break: break-all; max-height: 100px; overflow-y: auto;
+}
+.stego-result-box.success { background: #ecfdf5; color: #065f46; }
+.stego-result-box.error { background: #fef2f2; color: #991b1b; }
+.stego-result-box.info { background: #f8f9fc; color: #374151; }
 
 .stego-download {
     display: inline-block; margin-top: 8px;
@@ -206,9 +223,6 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
     text-decoration: none;
 }
 .stego-download:hover { text-decoration: underline; }
-
-.stego-file-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.stego-file-row input[type="file"] { font-size: 12px; color: #374151; flex: 1; }
 
 @media (max-width: 720px) {
     .viz-grid { grid-template-columns: 1fr; }

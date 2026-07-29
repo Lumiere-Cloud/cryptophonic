@@ -15,6 +15,9 @@ class App {
         this._fileEnded = false;
         this.currentTab = 'viz';
 
+        this._stegoEncodeBuffer = null;
+        this._stegoDecodeBuffer = null;
+
         this._bindUI();
         this._bindTabs();
         this._bindStegoUI();
@@ -86,34 +89,66 @@ class App {
     /* ========= Steganography ========= */
 
     _bindStegoUI() {
+        document.getElementById('stegoEncodeFile').addEventListener('change', e => this._loadStegoFile(e, 'encode'));
+        document.getElementById('stegoDecodeFile').addEventListener('change', e => this._loadStegoFile(e, 'decode'));
         document.getElementById('encodeBtn').addEventListener('click', () => this._stegoEncode());
         document.getElementById('decodeBtn').addEventListener('click', () => this._stegoDecode());
-        document.getElementById('stegoFileInput').addEventListener('change', () => {
-            const el = document.getElementById('decodeResult');
-            el.style.display = 'none';
-        });
+    }
+
+    async _loadStegoFile(e, side) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+            const buf = await file.arrayBuffer();
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const audioBuffer = await audioCtx.decodeAudioData(buf);
+            audioCtx.close();
+
+            if (side === 'encode') {
+                this._stegoEncodeBuffer = audioBuffer;
+                this._showAudioInfo('enc', audioBuffer);
+            } else {
+                this._stegoDecodeBuffer = audioBuffer;
+                this._showAudioInfo('dec', audioBuffer);
+            }
+        } catch (err) {
+            const infoEl = document.getElementById('stego' + (side === 'encode' ? 'Encode' : 'Decode') + 'Info');
+            infoEl.style.display = 'block';
+            infoEl.innerHTML = '<span style="color:#991b1b">加载失败: ' + err.message + '</span>';
+        }
+    }
+
+    _showAudioInfo(prefix, buffer) {
+        const dur = buffer.duration;
+        const m = Math.floor(dur / 60);
+        const s = Math.floor(dur % 60);
+        document.getElementById(prefix + 'InfoDuration').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+        document.getElementById(prefix + 'InfoSampleRate').textContent = buffer.sampleRate + ' Hz';
+        document.getElementById(prefix + 'InfoChannels').textContent = buffer.numberOfChannels;
+        document.getElementById(prefix + 'InfoSamples').textContent = buffer.length.toLocaleString();
+        document.getElementById('stego' + (prefix === 'enc' ? 'Encode' : 'Decode') + 'Info').style.display = 'flex';
     }
 
     async _stegoEncode() {
         const methodEl = document.getElementById('stegoMethod');
-        const msgEl = document.getElementById('stegoMessage');
         const pwdEl = document.getElementById('stegoPassword');
+        const msgEl = document.getElementById('stegoMessage');
         const resultEl = document.getElementById('encodeResult');
         const linkEl = document.getElementById('downloadLink');
 
         resultEl.style.display = 'none';
         linkEl.style.display = 'none';
 
-        if (!this.audioBuffer) {
-            resultEl.textContent = '请先在"音频可视化"中加载一个音频文件';
-            resultEl.className = 'stego-result error';
+        if (!this._stegoEncodeBuffer) {
+            resultEl.textContent = '请先选择载体音频文件';
+            resultEl.className = 'stego-result-box error';
             resultEl.style.display = 'block';
             return;
         }
         const msg = msgEl.value.trim();
         if (!msg) {
             resultEl.textContent = '请输入要隐藏的秘密消息';
-            resultEl.className = 'stego-result error';
+            resultEl.className = 'stego-result-box error';
             resultEl.style.display = 'block';
             return;
         }
@@ -122,20 +157,20 @@ class App {
         const password = pwdEl.value.trim() || null;
 
         try {
-            const blob = AudioStego.encode(this.audioBuffer, msg, password, methodKey);
+            const blob = AudioStego.encode(this._stegoEncodeBuffer, msg, password, methodKey);
 
             const url = URL.createObjectURL(blob);
             linkEl.href = url;
             linkEl.download = 'stego_' + methodKey.replace(/[^a-zA-Z0-9]/g, '_') + '.wav';
-            linkEl.textContent = '\u2B07 下载携带隐写的 WAV 文件 (' + (blob.size / 1024).toFixed(1) + ' KB)';
+            linkEl.textContent = '\u2B07 下载隐写后音频 (' + (blob.size / 1024).toFixed(1) + ' KB)';
             linkEl.style.display = 'inline-block';
 
-            resultEl.textContent = msg.length + ' 字节消息已成功嵌入（' + methodKey + '）';
-            resultEl.className = 'stego-result success';
+            resultEl.innerHTML = '<strong>\u2714 编码成功</strong><br>' + msg.length + ' 字节消息已嵌入（' + methodKey + '）';
+            resultEl.className = 'stego-result-box success';
             resultEl.style.display = 'block';
         } catch (err) {
             resultEl.textContent = '编码失败: ' + err.message;
-            resultEl.className = 'stego-result error';
+            resultEl.className = 'stego-result-box error';
             resultEl.style.display = 'block';
         }
     }
@@ -143,15 +178,13 @@ class App {
     async _stegoDecode() {
         const methodEl = document.getElementById('stegoDecodeMethod');
         const pwdEl = document.getElementById('stegoDecodePassword');
-        const fileEl = document.getElementById('stegoFileInput');
         const resultEl = document.getElementById('decodeResult');
 
         resultEl.style.display = 'none';
 
-        const file = fileEl.files && fileEl.files[0];
-        if (!file) {
-            resultEl.textContent = '请先选择要解码的 WAV 文件';
-            resultEl.className = 'stego-result error';
+        if (!this._stegoDecodeBuffer) {
+            resultEl.textContent = '请先选择要解码的隐写音频文件';
+            resultEl.className = 'stego-result-box error';
             resultEl.style.display = 'block';
             return;
         }
@@ -160,21 +193,24 @@ class App {
         const password = pwdEl.value.trim() || null;
 
         try {
-            const buf = await file.arrayBuffer();
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const audioBuffer = await audioCtx.decodeAudioData(buf);
-            audioCtx.close();
+            const { message, methodName } = AudioStego.decodeDetailed(this._stegoDecodeBuffer, password, methodKey);
 
-            const message = AudioStego.decode(audioBuffer, password, methodKey);
-
-            resultEl.textContent = '解码成功: ' + message;
-            resultEl.className = 'stego-result success';
+            resultEl.innerHTML =
+                '<div style="margin-bottom:6px"><strong>\u2714 解码成功</strong> <span style="color:#9ca3af;font-size:11px">编码方法: ' + methodName + '</span></div>' +
+                '<div style="padding:6px 8px;background:#fff;border-radius:4px;border:1px solid #e5e7eb;font-size:13px;color:#1a1a2e">' + this._escapeHtml(message) + '</div>';
+            resultEl.className = 'stego-result-box success';
             resultEl.style.display = 'block';
         } catch (err) {
             resultEl.textContent = '解码失败: ' + err.message;
-            resultEl.className = 'stego-result error';
+            resultEl.className = 'stego-result-box error';
             resultEl.style.display = 'block';
         }
+    }
+
+    _escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
     }
 
     _switchSource(source) {
