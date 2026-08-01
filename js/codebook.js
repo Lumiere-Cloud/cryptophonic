@@ -21,28 +21,38 @@ class CodebookModule {
     _buildMapping() {
         const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
         const WHITE_SEMI = [0, 2, 4, 5, 7, 9, 11];
+        const SOLFEGE = ['do', '升do', 're', '升re', 'mi', 'fa', '升fa', 'sol', '升sol', 'la', '升la', 'si'];
         this.whiteKeys = [];
         this.blackKeys = [];
         this.allNotes = [];
         this.noteFreq = {};
+        this.noteSolfege = {};
         for (const octave of [4, 5, 6]) {
             for (let semi = 0; semi < 12; semi++) {
                 const note = names[semi] + octave;
                 const midi = 60 + (octave - 4) * 12 + semi;
                 const freq = 440 * Math.pow(2, (midi - 69) / 12);
-                const obj = { note, octave, semi, midi, freq };
+                const obj = { note, octave, semi, midi, freq, solfege: SOLFEGE[semi] };
                 this.allNotes.push(obj);
                 this.noteFreq[note] = freq;
+                this.noteSolfege[note] = SOLFEGE[semi];
                 if (WHITE_SEMI.indexOf(semi) >= 0) this.whiteKeys.push(obj);
                 else this.blackKeys.push(obj);
             }
         }
+        this.blackSet = {};
+        this.blackKeys.forEach(k => { this.blackSet[k.note] = true; });
         this.letterToNote = {};
         this.noteToLetter = {};
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 21; i++) {
             const letter = String.fromCharCode(65 + i);
-            this.letterToNote[letter] = this.allNotes[i].note;
-            this.noteToLetter[this.allNotes[i].note] = letter;
+            this.letterToNote[letter] = this.whiteKeys[i].note;
+            this.noteToLetter[this.whiteKeys[i].note] = letter;
+        }
+        for (let i = 0; i < 5; i++) {
+            const letter = String.fromCharCode(86 + i);
+            this.letterToNote[letter] = this.blackKeys[i].note;
+            this.noteToLetter[this.blackKeys[i].note] = letter;
         }
     }
 
@@ -61,9 +71,10 @@ class CodebookModule {
             const el = document.createElement('button');
             el.className = 'piano-key white';
             const letter = this.noteToLetter[k.note];
-            el.innerHTML = letter
-                ? k.note + '<span class="key-letter">' + letter + '</span>'
-                : k.note;
+            el.innerHTML =
+                '<span class="key-note">' + k.note + '</span>' +
+                '<span class="key-solfege">' + k.solfege + '</span>' +
+                (letter ? '<span class="key-letter">' + letter + '</span>' : '');
             el.dataset.note = k.note;
             el.addEventListener('click', () => this._playNote(k.note));
             whitesEl.appendChild(el);
@@ -77,8 +88,11 @@ class CodebookModule {
             const el = document.createElement('button');
             el.className = 'piano-key black';
             const letter = this.noteToLetter[k.note];
-            el.textContent = letter || '';
-            el.title = k.note + (letter ? ' → ' + letter : '');
+            el.innerHTML =
+                '<span class="key-note">' + k.note + '</span>' +
+                '<span class="key-solfege">' + k.solfege + '</span>' +
+                (letter ? '<span class="key-letter">' + letter + '</span>' : '');
+            el.title = k.note + ' · ' + k.solfege + (letter ? ' → ' + letter : '');
             el.style.left = ((afterIdx + 1) * whitePer - blackWidth / 2) + '%';
             el.style.width = blackWidth + '%';
             el.dataset.note = k.note;
@@ -93,14 +107,20 @@ class CodebookModule {
 
     _buildTable() {
         const el = document.getElementById('codebookTable');
+        this.letterEls = {};
         for (let i = 0; i < 26; i++) {
             const letter = String.fromCharCode(65 + i);
+            const note = this.letterToNote[letter];
             const item = document.createElement('div');
-            item.className = 'cb-item';
+            item.className = 'cb-item' + (this.blackSet[note] ? ' sharp' : '');
             item.innerHTML = '<span class="cb-letter">' + letter + '</span>' +
-                '<span style="color:#d1d5db">&#8594;</span>' +
-                '<span class="cb-note">' + this.letterToNote[letter] + '</span>';
+                '<span class="cb-arrow">&#8594;</span>' +
+                '<span class="cb-note">' + note + '</span>' +
+                '<span class="cb-solfege">' + this.noteSolfege[note] + '</span>';
+            item.title = note + ' · ' + this.noteSolfege[note];
+            item.addEventListener('click', () => this._playNote(note));
             el.appendChild(item);
+            this.letterEls[letter] = item;
         }
     }
 
@@ -156,12 +176,8 @@ class CodebookModule {
         osc.stop(startTime + duration + 0.05);
         this._active.push(osc);
 
-        const el = this.keyEls[noteName];
-        if (el) {
-            const delayMs = Math.max(0, (startTime - ctx.currentTime) * 1000);
-            setTimeout(() => el.classList.add('playing'), delayMs);
-            setTimeout(() => el.classList.remove('playing'), delayMs + duration * 1000);
-        }
+        const delayMs = Math.max(0, (startTime - ctx.currentTime) * 1000);
+        this._highlight(noteName, delayMs, duration * 1000);
     }
 
     _playNote(noteName) {
@@ -180,10 +196,27 @@ class CodebookModule {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
         osc.start(t);
         osc.stop(t + 0.45);
+        this._highlight(noteName, 0, 400);
+    }
+
+    _highlight(noteName, delayMs, durationMs) {
         const el = this.keyEls[noteName];
-        if (el) {
-            el.classList.add('playing');
-            setTimeout(() => el.classList.remove('playing'), 400);
+        const letter = this.noteToLetter[noteName];
+        const letterEl = letter ? this.letterEls[letter] : null;
+        const add = () => {
+            if (el) el.classList.add('playing');
+            if (letterEl) letterEl.classList.add('active');
+        };
+        const remove = () => {
+            if (el) el.classList.remove('playing');
+            if (letterEl) letterEl.classList.remove('active');
+        };
+        if (delayMs > 0) {
+            setTimeout(add, delayMs);
+            setTimeout(remove, delayMs + durationMs);
+        } else {
+            add();
+            setTimeout(remove, durationMs);
         }
     }
 
@@ -191,5 +224,6 @@ class CodebookModule {
         this._active.forEach(o => { try { o.stop(); } catch(e) {} });
         this._active = [];
         Object.keys(this.keyEls).forEach(n => this.keyEls[n].classList.remove('playing'));
+        Object.keys(this.letterEls || {}).forEach(l => this.letterEls[l].classList.remove('active'));
     }
 }

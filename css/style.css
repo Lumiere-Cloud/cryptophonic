@@ -257,6 +257,8 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
 .piano-key.white:hover { background: #eef2ff; }
 .piano-key.white:active,
 .piano-key.white.playing { background: #c7d2fe; color: #4f46e5; }
+.piano-key .key-note { font-size: 9px; line-height: 1.25; }
+.piano-key .key-solfege { font-size: 9px; line-height: 1.25; color: #6b7280; }
 .piano-key.white .key-letter {
     font-size: 13px; font-weight: 700; color: #4f46e5;
 }
@@ -269,11 +271,13 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
     background: linear-gradient(#1f2937, #111827);
     border: 1px solid #000; border-radius: 0 0 4px 4px;
     cursor: pointer; pointer-events: auto; z-index: 2;
-    color: #e5e7eb; font-size: 10px; font-weight: 600;
-    outline: none; display: flex; align-items: flex-end;
-    justify-content: center; padding-bottom: 6px;
+    color: #e5e7eb; font-size: 9px; font-weight: 600;
+    outline: none; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end; padding-bottom: 6px;
     transition: background 0.06s;
 }
+.piano-key.black .key-note,
+.piano-key.black .key-solfege { color: #9ca3af; }
 .piano-key.black:hover { background: linear-gradient(#374151, #1f2937); }
 .piano-key.black:active,
 .piano-key.black.playing { background: #4f46e5; border-color: #4338ca; }
@@ -317,9 +321,16 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
     display: flex; align-items: center; justify-content: center; gap: 6px;
     padding: 6px 8px; background: #f8f9fc; border-radius: 6px;
     font-size: 12px; color: #6b7280;
+    cursor: pointer; border: 1px solid transparent;
+    transition: all 0.15s; user-select: none;
 }
+.cb-item:hover { border-color: #a5b4fc; }
+.cb-item.sharp { background: #f3f4f6; }
 .cb-item .cb-letter { font-weight: 700; color: #4f46e5; font-size: 14px; }
 .cb-item .cb-note { font-weight: 600; color: #1a1a2e; }
+.cb-item .cb-solfege { font-size: 11px; color: #9ca3af; }
+.cb-item.active { background: #c7d2fe; border-color: #4f46e5; }
+.cb-item.active .cb-letter { color: #4f46e5; }
 
 @media (max-width: 720px) {
     .viz-grid { grid-template-columns: 1fr; }
