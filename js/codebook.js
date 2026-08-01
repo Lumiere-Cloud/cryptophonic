@@ -2,9 +2,11 @@ class CodebookModule {
     constructor() {
         this.ctx = null;
         this.keyEls = {};
+        this.letterEls = {};
         this._active = [];
         this.currentSeq = [];
         this._buildMapping();
+        this._buildScales();
         this._buildPiano();
         this._buildTable();
         this._bind();
@@ -54,6 +56,45 @@ class CodebookModule {
             this.letterToNote[letter] = this.blackKeys[i].note;
             this.noteToLetter[this.blackKeys[i].note] = letter;
         }
+    }
+
+    _buildScales() {
+        this.scales = {
+            major: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'],
+            minor: ['A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5'],
+            pentatonic: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5'],
+            chromatic: ['C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4', 'C5']
+        };
+        const song = [
+            ['A', 'C4'], ['B', 'C4'], ['C', 'G4'], ['D', 'G4'], ['E', 'A4'], ['F', 'A4'], ['G', 'G4'],
+            ['H', 'F4'], ['I', 'F4'], ['J', 'E4'], ['K', 'E4'], ['L', 'D4'], ['M', 'D4'], ['N', 'C4'],
+            ['O', 'G4'], ['P', 'G4'], ['Q', 'F4'], ['R', 'F4'], ['S', 'E4'], ['T', 'E4'], ['U', 'D4'],
+            ['V', 'D4'], ['W', 'D4'], ['X', 'C4'], ['Y', 'C4'], ['Z', 'C4']
+        ];
+        this.alphabetSongNotes = song.map(p => p[1]);
+        const lines = [];
+        let cur = [];
+        song.forEach((p, i) => {
+            cur.push(p[0] + '\u2192' + p[1]);
+            if ((i + 1) % 7 === 0 || i === song.length - 1) { lines.push(cur.join(' ')); cur = []; }
+        });
+        this.alphabetSongText = lines.join('\n');
+    }
+
+    _renderScaleDisplay() {
+        const key = document.getElementById('cbScaleSelect').value;
+        document.getElementById('cbScaleDisplay').textContent = this.scales[key].join('  ');
+    }
+
+    _renderSongDisplay() {
+        document.getElementById('cbSongDisplay').textContent = this.alphabetSongText;
+    }
+
+    _applyDisplayOptions() {
+        const piano = document.getElementById('piano');
+        piano.classList.toggle('hide-note', !document.getElementById('optNote').checked);
+        piano.classList.toggle('hide-solfege', !document.getElementById('optSolfege').checked);
+        piano.classList.toggle('hide-letter', !document.getElementById('optLetter').checked);
     }
 
     _buildPiano() {
@@ -127,6 +168,15 @@ class CodebookModule {
     _bind() {
         document.getElementById('codebookConvertBtn').addEventListener('click', () => this._convert());
         document.getElementById('codebookPlayBtn').addEventListener('click', () => this._playSequence());
+        document.getElementById('cbScaleBtn').addEventListener('click', () => this._playScale());
+        document.getElementById('cbSongBtn').addEventListener('click', () => this._playAlphabetSong());
+        document.getElementById('cbScaleSelect').addEventListener('change', () => this._renderScaleDisplay());
+        ['optNote', 'optSolfege', 'optLetter'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => this._applyDisplayOptions());
+        });
+        this._renderScaleDisplay();
+        this._renderSongDisplay();
+        this._applyDisplayOptions();
     }
 
     _convert() {
@@ -147,16 +197,28 @@ class CodebookModule {
     }
 
     _playSequence() {
-        const seq = this.currentSeq;
-        if (!seq || !seq.length) return;
+        this._playNotes(this.currentSeq);
+    }
+
+    _playNotes(notes, dur) {
+        if (!notes || !notes.length) return;
         this._stopAll();
         const ctx = this._ensureCtx();
-        const dur = 0.42;
+        const d = dur || 0.42;
         let t = ctx.currentTime + 0.05;
-        for (const note of seq) {
-            if (note) this._scheduleNote(note, t, dur);
-            t += dur;
+        for (const note of notes) {
+            if (note) this._scheduleNote(note, t, d);
+            t += d;
         }
+    }
+
+    _playScale() {
+        const key = document.getElementById('cbScaleSelect').value;
+        this._playNotes(this.scales[key], 0.35);
+    }
+
+    _playAlphabetSong() {
+        this._playNotes(this.alphabetSongNotes, 0.32);
     }
 
     _scheduleNote(noteName, startTime, duration) {

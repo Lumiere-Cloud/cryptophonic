@@ -196,8 +196,14 @@
     <div class="tab-content" id="tabCodebook">
         <div class="card">
             <div class="module-title"><span>&#9838;</span> 交互式钢琴 <span class="module-tag">C4&#8211;B6 · 21 白键 + 15 黑键</span></div>
+            <div class="cb-options">
+                <span class="cb-options-label">琴键显示：</span>
+                <label><input type="checkbox" id="optNote" checked> 音名</label>
+                <label><input type="checkbox" id="optSolfege" checked> 唱名</label>
+                <label><input type="checkbox" id="optLetter" checked> 字母</label>
+            </div>
             <div class="piano" id="piano"></div>
-            <div class="piano-hint">点击琴键试听 · 琴键标注：音名 / 唱名 / 字母 · 白键对应 A&#8211;U，黑键对应 V&#8211;Z</div>
+            <div class="piano-hint">点击琴键试听 · 白键对应 A&#8211;U，黑键对应 V&#8211;Z · 点击字母试听，点击琴键同步高亮字母</div>
         </div>
 
         <div class="card">
@@ -213,6 +219,20 @@
                     <div class="cb-seq" id="codebookSequence">--</div>
                     <button class="cb-btn primary" id="codebookPlayBtn">&#9654; 演奏序列</button>
                 </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="module-title"><span>&#9834;</span> 音阶 <span class="module-tag">教学演示</span></div>
+            <div class="cb-scale-row">
+                <label>音阶</label>
+                <select id="cbScaleSelect">
+                    <option value="major">C 大调音阶</option>
+                    <option value="minor">a 自然小调</option>
+                    <option value="pentatonic">C 宫五声音阶</option>
+                    <option value="chromatic">C 半音阶</option>
+                </select>
+                <button class="cb-btn primary" id="cbScaleBtn">&#9654; 播放音阶</button>
             </div>
         </div>
 

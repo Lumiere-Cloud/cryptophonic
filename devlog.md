@@ -92,7 +92,10 @@ cryptophonic/
 - **交互式钢琴**（已实现）：C4–B6 三 八度，21 白键 + 15 黑键，点击发声试听
 - **字母 ↔ 音符映射**（已实现）：A–U → 21 白键，V–Z → 5 黑键，琴键标注明文
 - **唱名标注**（已实现）：每键显示音名 + 唱名（do/re/mi…，黑键 升do 等）+ 字母
+- **显示选项**（已实现）：复选框切换琴键上的音名 / 唱名 / 字母显示
 - **双向联动**（已实现）：点击琴键高亮映射表字母，点击字母演奏并高亮对应琴键
+- **音阶演示**（已实现）：C 大调 / a 自然小调 / C 宫五声 / 半音阶播放与高亮
+- **字母歌**（已实现）：A–Z 按 ABC 歌旋律演奏（do do sol sol la la sol…）
 - **文字转音符序列**（已实现）：仅 A–Z，空格为休止符，可播放
 - **可编程码本**（规划）：允许用户自定义映射表（如《小星星》旋律映射到"HELLO"）
 - **码本生成**（规划）：用随机数/混沌系统生成随机音序作为码本
@@ -291,6 +294,16 @@ WAV File → AudioContext.decodeAudioData() → Stego.decode() → String (隐�
 - **样式**：`.cb-item` 可点击（cursor/border/hover），黑键映射项加 `.sharp` 类弱化背景，`.active` 高亮态
 - `index.html` 更新钢琴与映射表提示文案
 - 全部 JS 通过 `node --check` 语法校验，映射逻辑经脚本验证（A→C4、U→B6、V→C#4、Z→A#4）
+
+### 2026-08-01 — 钢琴界面优化：显示选项 + 音阶 + 字母歌
+
+- **琴键显示选项**：钢琴卡片新增 3 个复选框（音名/唱名/字母），`.piano` 容器通过 `hide-note`/`hide-solfege`/`hide-letter` 类实时切换琴键标注显示；`_applyDisplayOptions()` 统一应用
+- **音阶演示**：新增「音阶 & 字母歌」卡片，下拉选择 C 大调 / a 自然小调 / C 宫五声 / C 半音阶，`_playScale()` 以 0.35s/音播放并高亮琴键与字母
+- **字母歌**：`_buildScales()` 内置 A–Z 26 字母的 ABC 歌旋律（C C G G A A G / F F E E D D C / …），`_playAlphabetSong()` 以 0.32s/音播放，同时显示「字母→音符」对照
+- **重构**：原 `_playSequence` 泛化为 `_playNotes(notes, dur)`，序列/音阶/字母歌共用调度与高亮逻辑
+- `index.html` 新增 `.cb-options` 复选框与音阶字母歌卡片，CSS 新增 `.cb-options`/`.cb-scale-row`/`.piano.hide-*`
+- 全部 JS 通过 `node --check` 语法校验，字母歌 26 音符完整性经脚本验证
+- 为了保持页面整洁，暂时隐藏字母歌部分
 
 ### 待办
 
