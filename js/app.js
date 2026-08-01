@@ -21,7 +21,12 @@ class App {
         this._bindUI();
         this._bindTabs();
         this._bindStegoUI();
+        this._bindCodebook();
         this._startLoop();
+    }
+
+    _bindCodebook() {
+        this.codebook = new CodebookModule();
     }
 
     _bindTabs() {
@@ -34,10 +39,10 @@ class App {
                 btn.classList.add('active');
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
-                if (tab === 'stego' && this.engine.isPlaying) {
+                if (tab !== 'viz' && this.engine.isPlaying) {
                     this.engine.stop('keepLoaded');
                     this._updateTransport(false);
-                    document.getElementById('infoStatus').textContent = '切换至隐写模块';
+                    document.getElementById('infoStatus').textContent = '已切换';
                 }
             });
         });

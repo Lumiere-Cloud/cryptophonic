@@ -224,8 +224,107 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
 }
 .stego-download:hover { text-decoration: underline; }
 
+/* === Codebook Module === */
+.module-title {
+    font-size: 15px; font-weight: 600; color: #1a1a2e;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+}
+.module-title span { color: #4f46e5; }
+.module-title .module-tag {
+    font-size: 11px; font-weight: 400; color: #9ca3af;
+    background: #f3f4f6; padding: 1px 8px; border-radius: 4px;
+}
+
+.piano {
+    position: relative; height: 200px;
+    background: #1f2937; border-radius: 10px;
+    padding: 12px 12px 0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    user-select: none;
+}
+.piano-whites { display: flex; height: 100%; }
+.piano-key.white {
+    flex: 1 1 0;
+    background: linear-gradient(#fff, #f3f4f6);
+    border: 1px solid #d1d5db;
+    border-top: none; border-radius: 0 0 6px 6px;
+    cursor: pointer; outline: none; font-family: inherit;
+    display: flex; flex-direction: column;
+    justify-content: flex-end; align-items: center;
+    padding-bottom: 10px; font-size: 10px; color: #9ca3af;
+    transition: background 0.06s;
+}
+.piano-key.white:hover { background: #eef2ff; }
+.piano-key.white:active,
+.piano-key.white.playing { background: #c7d2fe; color: #4f46e5; }
+.piano-key.white .key-letter {
+    font-size: 13px; font-weight: 700; color: #4f46e5;
+}
+.piano-blacks {
+    position: absolute; top: 0; left: 12px; right: 12px;
+    height: 60%; pointer-events: none;
+}
+.piano-key.black {
+    position: absolute; top: 0; height: 100%;
+    background: linear-gradient(#1f2937, #111827);
+    border: 1px solid #000; border-radius: 0 0 4px 4px;
+    cursor: pointer; pointer-events: auto; z-index: 2;
+    color: #e5e7eb; font-size: 10px; font-weight: 600;
+    outline: none; display: flex; align-items: flex-end;
+    justify-content: center; padding-bottom: 6px;
+    transition: background 0.06s;
+}
+.piano-key.black:hover { background: linear-gradient(#374151, #1f2937); }
+.piano-key.black:active,
+.piano-key.black.playing { background: #4f46e5; border-color: #4338ca; }
+.piano-hint { font-size: 11px; color: #9ca3af; margin-top: 8px; text-align: center; }
+
+.cb-convert { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cb-block label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: #6b7280; margin-bottom: 5px;
+}
+.cb-block textarea {
+    width: 100%; padding: 8px 10px; font-size: 13px;
+    border: 1.5px solid #e0e3eb; border-radius: 6px;
+    background: #fff; color: #374151; font-family: inherit;
+    resize: vertical; min-height: 72px; outline: none;
+    transition: border-color 0.15s;
+}
+.cb-block textarea:focus { border-color: #4f46e5; }
+.cb-seq {
+    width: 100%; min-height: 72px; padding: 8px 10px;
+    background: #f8f9fc; border: 1px solid #e5e7eb; border-radius: 6px;
+    font-size: 13px; color: #374151; word-break: break-all;
+    line-height: 1.7;
+}
+.cb-btn {
+    margin-top: 8px; padding: 8px 20px; border: 1.5px solid #e0e3eb;
+    border-radius: 6px; background: #fff; font-size: 13px;
+    font-weight: 500; cursor: pointer; color: #374151;
+    transition: all 0.15s; font-family: inherit;
+}
+.cb-btn:hover { border-color: #a5b4fc; }
+.cb-btn.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.cb-btn.primary:hover { background: #4338ca; }
+
+.cb-table {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+}
+.cb-item {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 8px; background: #f8f9fc; border-radius: 6px;
+    font-size: 12px; color: #6b7280;
+}
+.cb-item .cb-letter { font-weight: 700; color: #4f46e5; font-size: 14px; }
+.cb-item .cb-note { font-weight: 600; color: #1a1a2e; }
+
 @media (max-width: 720px) {
     .viz-grid { grid-template-columns: 1fr; }
     .stego-grid { grid-template-columns: 1fr; }
+    .cb-convert { grid-template-columns: 1fr; }
+    .piano { height: 160px; }
     body { padding: 16px; }
 }

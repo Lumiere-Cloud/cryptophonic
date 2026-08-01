@@ -25,6 +25,7 @@ cryptophonic/
     ├── audio-engine.js     # Web Audio API 引擎封装（振荡器 + 音频文件播放）
     ├── visualizer.js       # 可视化渲染（波形图 + 频谱图 + 整体波形 + 游标）
     ├── stego.js            # 音频隐写引擎（LSB / Echo / Phase Coding）
+    ├── codebook.js         # 音乐密码本（CodebookModule 类）
     └── app.js              # 主控制器、Tab 路由、UI 绑定、动画主循环
 ```
 
@@ -88,10 +89,12 @@ cryptophonic/
 
 **教育目标**：理解编码、码本、查表替代、一次一密的思想雏形。
 
-- **基础码本**：12 音阶 × 8 度 = 96 个音高 → 映射到 ASCII 可打印字符
-- **可编程码本**：允许用户自定义映射表（如《小星星》旋律映射到"HELLO"）
-- **码本生成**：用随机数/混沌系统生成随机音序作为码本
-- **OTP 演示**：用一段随机音乐作为密钥，与明文"异或"（音高索引异或）
+- **交互式钢琴**（已实现）：C4–B6 三 八度，21 白键 + 15 黑键，点击发声试听
+- **字母 ↔ 音符映射**（已实现）：A–Z → 连续 26 个音符（C4 起），琴键标注明文
+- **文字转音符序列**（已实现）：仅 A–Z，空格为休止符，可播放
+- **可编程码本**（规划）：允许用户自定义映射表（如《小星星》旋律映射到"HELLO"）
+- **码本生成**（规划）：用随机数/混沌系统生成随机音序作为码本
+- **OTP 演示**（规划）：用一段随机音乐作为密钥，与明文"异或"（音高索引异或）
 
 ### 5. 单表 & 多表替代密码（Substitution Ciphers）
 
@@ -259,10 +262,25 @@ WAV File → AudioContext.decodeAudioData() → Stego.decode() → String (隐�
 - 新增 `_escapeHtml()` 防止解码消息 XSS
 - 更新 `README.md` 和 `devlog.md` 反映当前状态
 
+### 2026-08-01 — 音乐密码本模块（模块三）实现完成
+
+- 新建 `js/codebook.js`（195 行）`CodebookModule` 类：
+  - `_buildMapping()`：构建 C4–B6 三 八度 36 音（21 白 + 15 黑），A–Z → 连续 26 音符双向映射
+  - `_buildPiano()`：白键 flex 布局 + 黑键绝对定位（按半音计算偏移），映射字母标注于琴键
+  - `_buildTable()`：26 项字母 ↔ 音符全映射表
+  - `_convert()`：文本（A–Z + 空格休止符）→ 音符序列
+  - `_playSequence()` / `_scheduleNote()`：sine 波 + 指数包络按 0.42s/音序播放，琴键同步高亮
+  - `_playNote()`：单键点击发声（AudioContext 惰性创建，兼容 webkit 前缀）
+- `index.html`：新增第三个 Tab `♫ 音乐密码本` + `#tabCodebook` 内容（钢琴 / 文字转换 / 映射表），脚本按 fft → utils → audio-engine → visualizer → stego → codebook → app 顺序引入
+- `css/style.css`：追加 `.piano`/`.piano-key.*`/`.cb-*`/`.module-title` 样式，媒体查询适配移动端
+- `js/app.js`：构造器注册 `_bindCodebook()`；`_bindTabs()` 切换逻辑泛化为 `tab !== 'viz'` 时自动暂停播放
+- 修复：`_convert()` 使用 `textContent` 却拼接 HTML 实体，改为直接使用 Unicode 字符（→、·）
+- 全部 JS 通过 `node --check` 语法校验
+
 ### 待办
 
-- [ ] 模块三：音乐哈希（频谱峰值指纹 + 感知哈希）
-- [ ] 模块四：音乐密码本（音高-字符映射 + 可编程码本）
+- [ ] 模块三扩展：可编程码本（用户自定义映射表）、码本生成、OTP 演示
+- [ ] 模块四：音乐哈希（频谱峰值指纹 + 感知哈希）
 - [ ] 模块五：单表 & 多表替代密码（凯撒 / 仿射 / 维吉尼亚）
 - [ ] 内置示例数据（"Hello World" 加密为音符序列）
 - [ ] 跨浏览器集成测试
