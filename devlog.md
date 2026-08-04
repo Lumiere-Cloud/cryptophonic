@@ -299,11 +299,10 @@ WAV File → AudioContext.decodeAudioData() → Stego.decode() → String (隐�
 
 - **琴键显示选项**：钢琴卡片新增 3 个复选框（音名/唱名/字母），`.piano` 容器通过 `hide-note`/`hide-solfege`/`hide-letter` 类实时切换琴键标注显示；`_applyDisplayOptions()` 统一应用
 - **音阶演示**：新增「音阶 & 字母歌」卡片，下拉选择 C 大调 / a 自然小调 / C 宫五声 / C 半音阶，`_playScale()` 以 0.35s/音播放并高亮琴键与字母
-- **字母歌**：`_buildScales()` 内置 A–Z 26 字母的 ABC 歌旋律（C C G G A A G / F F E E D D C / …），`_playAlphabetSong()` 以 0.32s/音播放，同时显示「字母→音符」对照
+- **字母歌**：`_buildScales()` 内置 A–Z 26 字母的 ABC 歌旋律，`_playAlphabetSong()` 以 0.32s/音播放，同时显示「字母→音符」对照
 - **重构**：原 `_playSequence` 泛化为 `_playNotes(notes, dur)`，序列/音阶/字母歌共用调度与高亮逻辑
 - `index.html` 新增 `.cb-options` 复选框与音阶字母歌卡片，CSS 新增 `.cb-options`/`.cb-scale-row`/`.piano.hide-*`
 - 全部 JS 通过 `node --check` 语法校验，字母歌 26 音符完整性经脚本验证
-- 为了保持页面整洁，暂时隐藏字母歌部分
 
 ### 待办
 

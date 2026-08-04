@@ -69,13 +69,13 @@ class CodebookModule {
             ['A', 'C4'], ['B', 'C4'], ['C', 'G4'], ['D', 'G4'], ['E', 'A4'], ['F', 'A4'], ['G', 'G4'],
             ['H', 'F4'], ['I', 'F4'], ['J', 'E4'], ['K', 'E4'], ['L', 'D4'], ['M', 'D4'], ['N', 'C4'],
             ['O', 'G4'], ['P', 'G4'], ['Q', 'F4'], ['R', 'F4'], ['S', 'E4'], ['T', 'E4'], ['U', 'D4'],
-            ['V', 'D4'], ['W', 'D4'], ['X', 'C4'], ['Y', 'C4'], ['Z', 'C4']
+            ['V', 'G4'], ['W', 'F4'], ['X', 'E4'], ['Y', 'E4'], ['Z', 'D4']
         ];
         this.alphabetSongNotes = song.map(p => p[1]);
         const lines = [];
         let cur = [];
         song.forEach((p, i) => {
-            cur.push(p[0] + '\u2192' + p[1]);
+            cur.push(p[1]);
             if ((i + 1) % 7 === 0 || i === song.length - 1) { lines.push(cur.join(' ')); cur = []; }
         });
         this.alphabetSongText = lines.join('\n');

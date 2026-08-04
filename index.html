@@ -223,7 +223,7 @@
         </div>
 
         <div class="card">
-            <div class="module-title"><span>&#9834;</span> 音阶 <span class="module-tag">教学演示</span></div>
+            <div class="module-title"><span>&#9834;</span> 音阶 & 字母歌 <span class="module-tag">教学演示</span></div>
             <div class="cb-scale-row">
                 <label>音阶</label>
                 <select id="cbScaleSelect">
@@ -234,12 +234,18 @@
                 </select>
                 <button class="cb-btn primary" id="cbScaleBtn">&#9654; 播放音阶</button>
             </div>
+            <div class="cb-seq" id="cbScaleDisplay">--</div>
+
+            <div class="cb-scale-row" style="margin-top:14px">
+                <label>字母歌</label>
+                <button class="cb-btn primary" id="cbSongBtn">&#9835; 播放字母歌</button>
+            </div>
+            <div class="cb-seq" id="cbSongDisplay">--</div>
         </div>
 
         <div class="card">
             <div class="module-title"><span>&#8644;</span> 字母 &#8596; 音符全映射表 <span class="module-tag">A&#8211;U 白键 · V&#8211;Z 黑键</span></div>
             <div class="cb-table" id="codebookTable"></div>
-            <div class="piano-hint">点击字母试听对应琴键 · 点击琴键会同步高亮对应字母</div>
         </div>
     </div>
 </div>
