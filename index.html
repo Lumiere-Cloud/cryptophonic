@@ -18,6 +18,7 @@
         <button class="tab-btn" data-tab="stego">&#9839; 音频隐写术</button>
         <button class="tab-btn" data-tab="codebook">&#9838; 音乐密码本</button>
         <button class="tab-btn" data-tab="hash">&#9836; 音乐哈希</button>
+        <button class="tab-btn" data-tab="sub">&#9834; 替代密码</button>
     </div>
 
     <!-- ============ Tab: Visualization ============ -->
@@ -323,6 +324,91 @@
             <canvas id="fpCanvas"></canvas>
         </div>
     </div>
+
+    <!-- ============ Tab: Substitution ============ -->
+    <div class="tab-content" id="tabSub">
+        <div class="card">
+            <div class="module-title"><span>&#9834;</span> 单表替代密码 <span class="module-tag">音乐凯撒 / 仿射</span></div>
+            <div class="sub-enc">
+                <div class="sub-block">
+                    <label>明文（仅 A&#8211;Z，空格为休止符）</label>
+                    <textarea id="subPlain">THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG</textarea>
+                </div>
+                <div class="sub-block">
+                    <label>加密方法</label>
+                    <select id="subMethod">
+                        <option value="caesar">凯撒密码（C = P + k）</option>
+                        <option value="affine">仿射密码（C = a&#183;P + b）</option>
+                    </select>
+                    <div class="sub-key" id="subKeyCaesar">
+                        <div class="sub-key-row">
+                            <label class="fp-slider-label">密钥 k（0&#8211;25）</label>
+                            <input type="range" id="subK" min="0" max="25" value="3" step="1">
+                            <span class="value" id="subKDisplay">3</span>
+                        </div>
+                    </div>
+                    <div class="sub-key" id="subKeyAffine" style="display:none">
+                        <div class="sub-key-row">
+                            <label class="fp-slider-label">乘数 a（需与 26 互质）</label>
+                            <select id="subA">
+                                <option value="5">5（经典）</option>
+                                <option value="1">1</option>
+                                <option value="3">3</option>
+                                <option value="7">7</option>
+                                <option value="9">9</option>
+                                <option value="11">11</option>
+                                <option value="15">15</option>
+                                <option value="17">17</option>
+                                <option value="19">19</option>
+                                <option value="21">21</option>
+                                <option value="23">23</option>
+                                <option value="25">25</option>
+                            </select>
+                        </div>
+                        <div class="sub-key-row">
+                            <label class="fp-slider-label">加数 b（0&#8211;25）</label>
+                            <input type="range" id="subB" min="0" max="25" value="8" step="1">
+                            <span class="value" id="subBDisplay">8</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-block">
+                    <button class="cb-btn primary" id="subEncryptBtn">&#128274; 加密并生成密文音乐</button>
+                    <label style="margin-top:10px">密文</label>
+                    <div class="cb-seq mono" id="subCipher">--</div>
+                    <label style="margin-top:10px">音符序列（密文字母 &#8594; 音高）</label>
+                    <div class="cb-seq" id="subNotes">--</div>
+                    <button class="cb-btn primary" id="subPlayBtn">&#9654; 播放密文音乐</button>
+                </div>
+            </div>
+            <div class="sub-strip" id="subStrip"></div>
+            <div class="piano-hint">每个密文字母按「音乐密码本」映射为固定音高（A&#8211;U&#8594;白键，V&#8211;Z&#8594;黑键）。密钥空间：凯撒仅 26 种，仿射 312 种，任意单表替代 &#8776; 4&#215;10&#178;&#8310; 种 —— 但频率分析可全部击破。</div>
+        </div>
+
+        <div class="card">
+            <div class="module-title"><span>&#128202;</span> 频率分析破解 <span class="module-tag">单表替代保留字母频率</span></div>
+            <div class="sub-freq-wrap">
+                <canvas id="subFreqCanvas"></canvas>
+                <span class="hash-note" id="subFreqSummary">加密后自动统计密文字母频率（蓝柱），与英语字母频率参考（灰柱）对比 —— 形状几乎相同，只是字母被「换名字」了。</span>
+            </div>
+            <div class="sub-crack">
+                <button class="cb-btn primary" id="subCrackBtn">&#128270; 自动破解（尝试全部 312 种仿射密钥）</button>
+                <div id="subCrackResult" class="stego-result-box" style="display:none"></div>
+            </div>
+            <div class="sub-guess" id="subGuessWrap" style="display:none">
+                <div class="sub-guess-title">交互式猜测映射（拖动下拉框修正自动破解的结果）</div>
+                <div class="sub-guess-grid" id="subGuessGrid"></div>
+                <div class="sub-recover">
+                    <div class="sub-recover-row">
+                        <label><input type="checkbox" id="subShowAnswer"> 显示原始明文对照</label>
+                        <span class="hash-note" id="subRecoverScore"></span>
+                    </div>
+                    <label style="font-size:12px;color:#6b7280">恢复的明文预览（修改猜测后实时更新）</label>
+                    <div class="cb-seq mono" id="subRecoverText">--</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="js/fft.js"></script>
@@ -332,6 +418,7 @@
 <script src="js/stego.js"></script>
 <script src="js/codebook.js"></script>
 <script src="js/hashing.js"></script>
+<script src="js/substitution.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

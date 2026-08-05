@@ -23,6 +23,7 @@ class App {
         this._bindStegoUI();
         this._bindCodebook();
         this._bindHash();
+        this._bindSubstitution();
         this._startLoop();
     }
 
@@ -32,6 +33,10 @@ class App {
 
     _bindCodebook() {
         this.codebook = new CodebookModule();
+    }
+
+    _bindSubstitution() {
+        this.substitution = new SubstitutionModule();
     }
 
     _bindTabs() {
