@@ -386,12 +386,13 @@ class SubstitutionModule {
     }
 
     _matchScore(dec, plainLetters) {
-        let hit = 0, total = 0;
-        for (let i = 0; i < dec.length && i < plainLetters.length; i++) {
+        let hit = 0, total = 0, decIdx = 0;
+        for (let i = 0; i < plainLetters.length; i++) {
             const p = plainLetters[i];
             if (p < 0) continue;
+            if (decIdx < dec.length && dec.charCodeAt(decIdx) - 65 === p) hit++;
             total++;
-            if (dec.charCodeAt(i) - 65 === p) hit++;
+            decIdx++;
         }
         return { hit, total };
     }

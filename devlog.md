@@ -331,6 +331,7 @@ WAV File → AudioContext.decodeAudioData() → Stego.decode() → String (隐�
 - `css/style.css`：新增 `.sub-enc`/`.sub-key-btn.*`/`.sub-guess-grid.*` 等样式，移动端单栏
 - `js/app.js`：构造器注册 `_bindSubstitution()` 实例化 `SubstitutionModule`
 - 修复：`_crack` 构建映射时 `best.dec`（去空格）与 `cipherLetters`（含休止 -1）索引错位，改为独立 `decIdx` 游标对齐
+- 修复：`_matchScore` 破解结果"与真实明文对比 XX/XX 个字母一致"同样因 `dec` 去空格与含空格的 `plainLetters` 索引错位导致计数不正确，改为按 `decIdx` 游标只对字母逐位比较（正确解密时 pangram 应显示 35/35）
 - Class 命名注意：条带按键用 `.sub-key-btn`，避免与密钥面板容器 `.sub-key` 冲突
 - 全部 JS 通过 `node --check`；算法经 node 脚本验证（凯撒/仿射加解密、312 密钥破解在含 26 字母的 pangram 上全部命中正确密钥），集成测试 17 项全部通过（含含空格明文的映射对齐、交互式猜测实时更新）
 
