@@ -22,7 +22,12 @@ class App {
         this._bindTabs();
         this._bindStegoUI();
         this._bindCodebook();
+        this._bindHash();
         this._startLoop();
+    }
+
+    _bindHash() {
+        this.hashModule = new MusicHash();
     }
 
     _bindCodebook() {

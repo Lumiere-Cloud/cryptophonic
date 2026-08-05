@@ -17,6 +17,7 @@
         <button class="tab-btn active" data-tab="viz">&#9835; 音频可视化</button>
         <button class="tab-btn" data-tab="stego">&#9839; 音频隐写术</button>
         <button class="tab-btn" data-tab="codebook">&#9838; 音乐密码本</button>
+        <button class="tab-btn" data-tab="hash">&#9836; 音乐哈希</button>
     </div>
 
     <!-- ============ Tab: Visualization ============ -->
@@ -248,6 +249,80 @@
             <div class="cb-table" id="codebookTable"></div>
         </div>
     </div>
+
+    <!-- ============ Tab: Music Hash ============ -->
+    <div class="tab-content" id="tabHash">
+        <div class="card">
+            <div class="module-title"><span>&#9836;</span> 音频输入 <span class="module-tag">哈希 &amp; 指纹的样本</span></div>
+            <div class="stego-file-row">
+                <input type="file" id="hashFile" accept="audio/*">
+                <span class="file-name" id="hashFileName">选择音频文件</span>
+            </div>
+            <div class="stego-audio-info" id="hashInfo" style="display:none">
+                <span>时长 <strong id="hashInfoDuration">--</strong></span>
+                <span class="label">|</span>
+                <span>采样率 <strong id="hashInfoSampleRate">--</strong></span>
+                <span class="label">|</span>
+                <span>声道 <strong id="hashInfoChannels">--</strong></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="module-title"><span>&#8465;</span> 感知哈希 pHash <span class="module-tag">64-bit · 对微小变化鲁棒</span></div>
+            <div class="hash-row">
+                <button class="cb-btn primary" id="phashBtn">&#9654; 计算感知哈希</button>
+                <span class="hash-note">将音频归一化为 8&#215;8 频谱 → DCT → 中值二值化得到 64 bit</span>
+            </div>
+            <div class="hash-grid-row" id="phashGrid" style="display:none">
+                <div class="hash-bits">
+                    <div class="hash-bits-label">二进制（64 bit，每 8 位分组）</div>
+                    <div class="hash-bits-value mono" id="phashBits">--</div>
+                    <div class="hash-bits-label">十六进制</div>
+                    <div class="hash-bits-value mono" id="phashHex">--</div>
+                </div>
+                <canvas id="phashCanvas"></canvas>
+            </div>
+            <div class="hash-compare" id="phashCompare" style="display:none">
+                <button class="cb-btn" id="phashMutateBtn">修改 1 采样点后重算</button>
+                <button class="cb-btn" id="phashNoiseBtn">混入轻微噪声后重算</button>
+                <div id="phashResult" class="stego-result-box" style="display:none"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="module-title"><span>&#128274;</span> 密码学哈希 SHA-256 <span class="module-tag">雪崩效应</span></div>
+            <div class="hash-row">
+                <button class="cb-btn primary" id="shaBtn">&#9654; 计算 SHA-256</button>
+                <span class="hash-note">对解码后音频（统一为 16-bit WAV 字节）计算</span>
+            </div>
+            <div class="hash-sha" id="shaResult" style="display:none">
+                <div class="hash-bits-label">原始文件 SHA-256</div>
+                <div class="hash-bits-value mono sha-long" id="shaOriginal">--</div>
+                <div class="hash-row" style="margin-top:10px">
+                    <button class="cb-btn" id="shaMutateBtn">修改 1 采样点后重算</button>
+                    <span class="hash-note" id="shaDiffNote" style="display:none">相差 <strong id="shaDiffCount">--</strong> bit / 256</span>
+                </div>
+                <div class="hash-bits-label" id="shaMutatedLabel" style="display:none">修改后的 SHA-256</div>
+                <div class="hash-bits-value mono sha-long" id="shaMutated">--</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="module-title"><span>&#127925;</span> 频谱指纹匹配 <span class="module-tag">Shazam 简化版</span></div>
+            <div class="hash-row">
+                <button class="cb-btn primary" id="fpBuildBtn">&#9654; 提取参考指纹</button>
+                <span class="hash-note" id="fpInfo">分帧 → FFT → 峰值对 → 哈希表</span>
+            </div>
+            <div class="hash-row" id="fpQueryRow" style="display:none">
+                <label class="fp-slider-label">查询片段起始</label>
+                <input type="range" id="fpStartSlider" min="0" max="0" step="0.5" value="0">
+                <span class="value" id="fpStartDisplay">0:00</span>
+                <button class="cb-btn primary" id="fpMatchBtn">&#128269; 匹配 3 秒片段</button>
+            </div>
+            <div id="fpResult" class="stego-result-box" style="display:none"></div>
+            <canvas id="fpCanvas"></canvas>
+        </div>
+    </div>
 </div>
 
 <script src="js/fft.js"></script>
@@ -256,6 +331,7 @@
 <script src="js/visualizer.js"></script>
 <script src="js/stego.js"></script>
 <script src="js/codebook.js"></script>
+<script src="js/hashing.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

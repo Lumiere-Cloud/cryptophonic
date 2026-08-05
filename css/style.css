@@ -358,6 +358,43 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
 .cb-item.active { background: #c7d2fe; border-color: #4f46e5; }
 .cb-item.active .cb-letter { color: #4f46e5; }
 
+/* === Music Hash Module === */
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; }
+
+.hash-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.hash-note { font-size: 12px; color: #9ca3af; }
+.hash-grid-row { display: flex; gap: 20px; align-items: flex-start; margin-top: 6px; flex-wrap: wrap; }
+.hash-bits { flex: 1; min-width: 260px; }
+.hash-bits-label { font-size: 11px; color: #6b7280; margin: 8px 0 4px; }
+.hash-bits-value {
+    font-size: 13px; word-break: break-all; line-height: 1.8; color: #1a1a2e;
+    background: #f8f9fc; padding: 6px 10px; border-radius: 6px;
+    border: 1px solid #e5e7eb;
+}
+.hash-bits-value.sha-long { font-size: 12px; }
+#phashCanvas {
+    width: 168px; height: 168px; border-radius: 8px;
+    border: 1px solid #e5e7eb; background: #fff; flex-shrink: 0;
+}
+.hash-compare { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.hash-compare .cb-btn { margin-top: 0; }
+.hash-compare .stego-result-box { flex-basis: 100%; }
+.hash-sha { margin-top: 2px; }
+.fp-slider-label { font-size: 12px; font-weight: 500; color: #374151; white-space: nowrap; }
+.hash-row input[type="range"] {
+    flex: 1; min-width: 140px; max-width: 260px;
+    accent-color: #4f46e5; height: 4px;
+}
+.hash-row .value {
+    font-size: 12px; font-weight: 600; color: #4f46e5;
+    min-width: 40px; font-variant-numeric: tabular-nums;
+}
+#fpCanvas {
+    width: 100%; height: 130px; margin-top: 10px;
+    border-radius: 8px; background: #f8f9fc;
+    border: 1px solid rgba(0,0,0,0.06);
+}
+
 @media (max-width: 720px) {
     .viz-grid { grid-template-columns: 1fr; }
     .stego-grid { grid-template-columns: 1fr; }
