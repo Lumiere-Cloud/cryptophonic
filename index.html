@@ -102,9 +102,8 @@
             <div class="wizard" data-module="viz">
                 <div class="wizard-nav">
                     <button class="wizard-step" data-step="0">&#9312; 概念</button>
-                    <button class="wizard-step" data-step="1">&#9313; 观察</button>
-                    <button class="wizard-step" data-step="2">&#9314; 实验</button>
-                    <button class="wizard-step" data-step="3">&#9315; 洞察</button>
+                    <button class="wizard-step" data-step="1">&#9313; 观察 &amp; 实验</button>
+                    <button class="wizard-step" data-step="2">&#9314; 洞察</button>
                 </div>
 
                 <div class="wizard-body">
@@ -123,7 +122,7 @@
                         </div>
                     </section>
 
-                    <!-- ② 观察 -->
+                    <!-- ② 观察 & 实验 -->
                     <section class="wizard-panel" data-panel="1">
                         <div class="card">
                             <div class="module-title"><span>&#128229;</span> 选择你的信号源 <span class="module-tag">信号发生器 / 音频文件</span></div>
@@ -168,12 +167,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="piano-hint">用振荡器制造一段声音，或加载一段音频文件 —— 这就是你接下来的「实验样本」。</div>
+                            <div class="piano-hint">用振荡器制造一段声音，或加载一段音频文件 —— 调好之后点击「播放」观察下面的时域与频域。</div>
                         </div>
-                    </section>
 
-                    <!-- ③ 实验 -->
-                    <section class="wizard-panel" data-panel="2">
                         <div class="transport" style="margin-bottom:16px">
                             <button class="transport-btn primary" id="playBtn">&#9654; 播放</button>
                             <button class="transport-btn" id="stopBtn">&#9632; 停止</button>
@@ -195,11 +191,11 @@
                             <span>采样率: <strong id="infoSampleRate">--</strong></span>
                             <span id="infoStatusWrap">状态: <strong id="infoStatus">就绪</strong></span>
                         </div>
-                        <div class="piano-hint">播放时，左侧是「随时间」的振幅，右侧是「按频率」的分布 —— 同一段声音的两种身份。</div>
+                        <div class="piano-hint">播放时，左侧是「随时间」的振幅，右侧是「按频率」的分布 —— 同一段声音的两种身份。试试调节频率或波形，观察两个图如何变化。</div>
                     </section>
 
-                    <!-- ④ 洞察 -->
-                    <section class="wizard-panel" data-panel="3">
+                    <!-- ③ 洞察 -->
+                    <section class="wizard-panel" data-panel="2">
                         <div class="insight-card">
                             <div class="insight-kicker">Insight &#183; 密码学映射</div>
                             <h3>为什么学密码要先学信号？</h3>
@@ -235,9 +231,8 @@
             <div class="wizard" data-module="stego">
                 <div class="wizard-nav">
                     <button class="wizard-step" data-step="0">&#9312; 概念</button>
-                    <button class="wizard-step" data-step="1">&#9313; 观察</button>
-                    <button class="wizard-step" data-step="2">&#9314; 实验</button>
-                    <button class="wizard-step" data-step="3">&#9315; 洞察</button>
+                    <button class="wizard-step" data-step="1">&#9313; 观察 &amp; 实验</button>
+                    <button class="wizard-step" data-step="2">&#9314; 洞察</button>
                 </div>
 
                 <div class="wizard-body">
@@ -256,7 +251,7 @@
                         </div>
                     </section>
 
-                    <!-- ② 观察 -->
+                    <!-- ② 观察 & 实验 -->
                     <section class="wizard-panel" data-panel="1">
                         <div class="card">
                             <div class="module-title"><span>&#127925;</span> 选择载体音频 <span class="module-tag">载体 = 承载秘密消息的「信道」</span></div>
@@ -275,10 +270,7 @@
                             </div>
                             <div class="piano-hint">采样率与声道决定载体的「容量」—— 先观察它，再决定能藏多少消息。</div>
                         </div>
-                    </section>
 
-                    <!-- ③ 实验 -->
-                    <section class="wizard-panel" data-panel="2">
                         <div class="stego-grid">
                             <div class="stego-panel">
                                 <h4>&#128230; 编码嵌入</h4>
@@ -350,8 +342,8 @@
                         <div class="piano-hint">先编码嵌入并下载 WAV，再用「解码提取」把消息找回来 —— 试试不同的方法与密码。</div>
                     </section>
 
-                    <!-- ④ 洞察 -->
-                    <section class="wizard-panel" data-panel="3">
+                    <!-- ③ 洞察 -->
+                    <section class="wizard-panel" data-panel="2">
                         <div class="insight-card">
                             <div class="insight-kicker">Insight &#183; 密码学映射</div>
                             <h3>隐蔽信道：与加密互补的另一门艺术</h3>
@@ -916,7 +908,7 @@
         <p>这里把密码学变成可以听的实验。三次点击，就能开始你的第一段「音乐密信」旅程。</p>
         <ul class="onb-steps">
             <li class="onb-step"><span class="onb-num">1</span><div><b>从学习路线出发</b><p>课程地图按周排好，点击任意模块卡片即可进入对应工作台。</p></div></li>
-            <li class="onb-step"><span class="onb-num">2</span><div><b>每个工作台有四步</b><p>① 概念 &#8594; ② 观察 &#8594; ③ 实验 &#8594; ④ 洞察，一步步跟着做即可。</p></div></li>
+            <li class="onb-step"><span class="onb-num">2</span><div><b>每个工作台都有步骤引导</b><p>先看概念，再动手实验（观察与实验常合为一步），最后读「洞察」升华密码学理解。</p></div></li>
             <li class="onb-step"><span class="onb-num">3</span><div><b>完成即打勾</b><p>完成每个工作台后标记完成，左侧进度会记录你的学习足迹。</p></div></li>
         </ul>
         <div class="onboarding-actions">
