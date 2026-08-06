@@ -24,6 +24,7 @@ class App {
         this._bindCodebook();
         this._bindHash();
         this._bindSubstitution();
+        this._bindVigenere();
         this._startLoop();
     }
 
@@ -37,6 +38,10 @@ class App {
 
     _bindSubstitution() {
         this.substitution = new SubstitutionModule();
+    }
+
+    _bindVigenere() {
+        this.vigenere = new VigenereModule();
     }
 
     _bindTabs() {

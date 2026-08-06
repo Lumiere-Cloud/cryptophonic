@@ -19,6 +19,7 @@
         <button class="tab-btn" data-tab="codebook">&#9838; 音乐密码本</button>
         <button class="tab-btn" data-tab="hash">&#9836; 音乐哈希</button>
         <button class="tab-btn" data-tab="sub">&#9834; 替代密码</button>
+        <button class="tab-btn" data-tab="vig">&#9837; 维吉尼亚</button>
     </div>
 
     <!-- ============ Tab: Visualization ============ -->
@@ -409,6 +410,68 @@
             </div>
         </div>
     </div>
+
+    <!-- ============ Tab: Vigenere ============ -->
+    <div class="tab-content" id="tabVig">
+        <div class="card">
+            <div class="module-title"><span>&#9837;</span> 维吉尼亚加密 <span class="module-tag">多表替代 · 密钥词循环移位</span></div>
+            <div class="sub-enc">
+                <div class="sub-block">
+                    <label>明文（仅 A&#8211;Z，空格为休止符）</label>
+                    <textarea id="vigPlain">THERE ARE A GREAT MANY FLOWERS GROWING BESIDE THE OLD STONE BRIDGE WHERE THE SECRET PATH MEETS THE WIDE RIVER AND THE VILLAGERS MEET EVERY MORNING TO WATCH THE WOODEN BOATS CARRY GOODS FROM THE HARBOR TO THE MARKET AND BACK AGAIN BEFORE NOON</textarea>
+                </div>
+                <div class="sub-block">
+                    <label>密钥词（字母）</label>
+                    <input type="text" id="vigKey" value="GARDEN" placeholder="例如 GARDEN / SECRET">
+                    <div class="sub-key">
+                        <div class="sub-key-row">
+                            <label class="fp-slider-label">维吉尼亚公式</label>
+                            <span class="hash-note">C = P + 密钥字母（循环），第 i 位用第 (i mod m) 个密钥字母移位</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-block">
+                    <button class="cb-btn primary" id="vigEncryptBtn">&#128274; 加密并生成密文音乐</button>
+                    <label style="margin-top:10px">密文</label>
+                    <div class="cb-seq mono" id="vigCipher">--</div>
+                    <label style="margin-top:10px">音符序列（密文字母 &#8594; 音高）</label>
+                    <div class="cb-seq" id="vigNotes">--</div>
+                    <button class="cb-btn primary" id="vigPlayBtn">&#9654; 播放密文音乐</button>
+                </div>
+            </div>
+            <div class="sub-strip" id="vigStrip"></div>
+            <div class="piano-hint">与单表替代不同：同一个明文字母在不同位置由不同的密钥字母移位，密文音乐因此「打散」了明文特征 —— 单表频率分析失效，必须改用多表攻击。</div>
+        </div>
+
+        <div class="card">
+            <div class="module-title"><span>&#128202;</span> 频率分析攻击 <span class="module-tag">重合指数 IC + 卡西斯基测试</span></div>
+            <div class="sub-freq-wrap">
+                <canvas id="vigFreqCanvas"></canvas>
+                <span class="hash-note" id="vigFreqNote">加密后自动统计密文字母频率：柱形越均匀（越接近灰柱高度相近），说明被「压平」得越厉害。</span>
+            </div>
+            <div class="sub-crack">
+                <button class="cb-btn primary" id="vigAnalyzeBtn">&#128270; 检测密钥长度（IC + 卡西斯基）</button>
+                <canvas id="vigIcCanvas"></canvas>
+                <div id="vigAnalyzeResult" class="stego-result-box" style="display:none"></div>
+            </div>
+            <div class="sub-guess" id="vigRecoverWrap" style="display:none">
+                <div class="sub-guess-title">恢复密钥与明文（密钥长度可手动调整）</div>
+                <div class="sub-recover-row">
+                    <label class="fp-slider-label">密钥长度 m</label>
+                    <input type="range" id="vigKeyLen" min="1" max="26" value="6" step="1">
+                    <span class="value" id="vigKeyLenDisplay">6</span>
+                </div>
+                <label style="font-size:12px;color:#6b7280">逐列频率分析恢复的密钥</label>
+                <div class="cb-seq mono" id="vigRecoverKey">--</div>
+                <label style="font-size:12px;color:#6b7280">用恢复密钥解出的明文</label>
+                <div class="cb-seq mono" id="vigRecoverText">--</div>
+                <div class="sub-recover-row" style="margin-top:8px">
+                    <label><input type="checkbox" id="vigShowAnswer"> 显示原文对照</label>
+                    <span class="hash-note" id="vigRecoverStatus"></span>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="js/fft.js"></script>
@@ -419,6 +482,7 @@
 <script src="js/codebook.js"></script>
 <script src="js/hashing.js"></script>
 <script src="js/substitution.js"></script>
+<script src="js/vigen.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -499,3 +499,26 @@ header p { font-size: 14px; color: #6b7280; margin-top: 4px; letter-spacing: 2px
     .sub-enc { grid-template-columns: 1fr; }
     #subFreqCanvas { height: 170px; }
 }
+
+/* === Vigenere Module === */
+#vigFreqCanvas, #vigIcCanvas {
+    width: 100%; height: 180px; border-radius: 8px;
+    background: #f8f9fc; border: 1px solid rgba(0,0,0,0.06);
+    margin-bottom: 10px;
+}
+#vigIcCanvas { height: 200px; }
+.sub-recover-row input[type="range"] {
+    flex: 1; min-width: 100px; max-width: 260px;
+    accent-color: #4f46e5; height: 4px;
+}
+.sub-recover-row .value {
+    font-size: 12px; font-weight: 600; color: #4f46e5;
+    min-width: 24px; font-variant-numeric: tabular-nums;
+}
+.sub-block input[type="text"] {
+    width: 100%; padding: 8px 10px; font-size: 13px;
+    border: 1.5px solid #e0e3eb; border-radius: 6px;
+    background: #fff; color: #374151; font-family: inherit;
+    outline: none; transition: border-color 0.15s;
+}
+.sub-block input[type="text"]:focus { border-color: #4f46e5; }
