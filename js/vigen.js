@@ -8,6 +8,12 @@ class VigenereModule {
     constructor() {
         this.ctx = null;
         this._active = [];
+        this._hlTimers = [];
+        this._playing = false;
+        this._paused = false;
+        this._elapsed = 0;
+        this._endTimer = null;
+        this._noteDur = 0.42;
         this.plaintext = '';
         this.cipherText = '';
         this.plainLetters = [];
@@ -149,6 +155,7 @@ class VigenereModule {
         const ctx = canvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
         const W = rect.width, H = rect.height;
+        if (W < 4 || H < 4) return;
         canvas.width = W * dpr;
         canvas.height = H * dpr;
         ctx.scale(dpr, dpr);
@@ -182,7 +189,7 @@ class VigenereModule {
             const h = (this.englishPct[i] / maxVal) * (y1 - y0);
             ctx.fillRect(x0 + i * barW + 1, y1 - h, barW - 2, h);
         }
-        ctx.fillStyle = 'rgba(79,70,229,0.72)';
+        ctx.fillStyle = 'rgba(37,99,235,0.72)';
         for (let i = 0; i < 26; i++) {
             const h = (freqPct[i] / maxVal) * (y1 - y0);
             ctx.fillRect(x0 + i * barW + 1, y1 - h, barW - 2, h);
@@ -194,7 +201,7 @@ class VigenereModule {
         for (let i = 0; i < 26; i++) ctx.fillText(String.fromCharCode(65 + i), x0 + i * barW + barW / 2, y1 + 8);
         ctx.textAlign = 'start';
 
-        ctx.fillStyle = 'rgba(79,70,229,0.72)';
+        ctx.fillStyle = 'rgba(37,99,235,0.72)';
         ctx.fillRect(x0, 4, 8, 8);
         ctx.fillStyle = '#9ca3af';
         ctx.font = '9px -apple-system, sans-serif';
@@ -210,18 +217,89 @@ class VigenereModule {
             '（英语约 0.066，随机约 0.038）。密钥越长，柱形越均匀、IC 越接近随机 —— 这正是多表替代能抵抗单表频率分析的原因。';
     }
 
-    /* ---------- 播放密文音乐 ---------- */
+    /* 画布在向导「实验」步首次可见时由 App 调用重绘 */
+    refresh() {
+        this._drawFreq();
+        this._drawIc(this._bestLen || null);
+    }
+
+    /* ---------- 播放密文音乐（支持暂停 / 继续 / 重新开始） ---------- */
 
     _play() {
         if (!this.noteSeq || !this.noteSeq.length) return;
+        if (this._playing) { this._pause(); return; }
+        if (this._paused) { this._resume(); return; }
+        this._start();
+    }
+
+    _start() {
         this._stopAll();
         const ctx = this._ensureCtx();
-        const d = 0.42;
-        let t = ctx.currentTime + 0.05;
-        for (const note of this.noteSeq) {
+        const d = this._noteDur;
+        this._total = this.noteSeq.length * d;
+        this._playing = true;
+        this._paused = false;
+        this._elapsed = 0;
+        this._playStart = ctx.currentTime;
+        this._scheduleFrom(0, ctx.currentTime + 0.05);
+        this._updatePlayBtn();
+        this._endTimer = setTimeout(() => this._finish(), this._total * 1000 + 300);
+    }
+
+    _resume() {
+        const ctx = this._ensureCtx();
+        const d = this._noteDur;
+        const idx = Math.max(0, Math.min(this.noteSeq.length - 1, Math.floor(this._elapsed / d)));
+        const offset = this._elapsed - idx * d;
+        this._playing = true;
+        this._paused = false;
+        this._playStart = ctx.currentTime - offset;
+        this._scheduleFrom(idx, ctx.currentTime + 0.05);
+        this._updatePlayBtn();
+        const remaining = Math.max(0, this._total - this._elapsed);
+        this._endTimer = setTimeout(() => this._finish(), remaining * 1000 + 300);
+    }
+
+    _pause() {
+        if (!this._playing) return;
+        const ctx = this._ensureCtx();
+        this._elapsed += (ctx.currentTime - (this._playStart || ctx.currentTime));
+        this._stopAll();
+        this._paused = true;
+        this._playing = false;
+        this._updatePlayBtn();
+    }
+
+    _restart() {
+        if (!this.noteSeq || !this.noteSeq.length) return;
+        this._stopAll();
+        this._start();
+    }
+
+    _finish() {
+        this._playing = false;
+        this._paused = false;
+        this._elapsed = 0;
+        this._endTimer = null;
+        this._updatePlayBtn();
+    }
+
+    _scheduleFrom(startIdx, startTime) {
+        const d = this._noteDur;
+        let t = startTime;
+        for (let i = startIdx; i < this.noteSeq.length; i++) {
+            const note = this.noteSeq[i];
             if (note) this._scheduleNote(note, t, d);
             t += d;
         }
+    }
+
+    _updatePlayBtn() {
+        const btn = document.getElementById('vigPlayBtn');
+        if (!btn) return;
+        if (this._playing) btn.textContent = '\u23F8 暂停';
+        else if (this._paused) btn.textContent = '\u25B6 继续播放';
+        else btn.textContent = '\u25B6 播放密文音乐';
     }
 
     _scheduleNote(noteName, startTime, duration) {
@@ -267,19 +345,29 @@ class VigenereModule {
         const el = this.keyEls[letter];
         const add = () => { if (el) el.classList.add('playing'); };
         const remove = () => { if (el) el.classList.remove('playing'); };
+        let t1 = null, t2;
         if (delayMs > 0) {
-            setTimeout(add, delayMs);
-            setTimeout(remove, delayMs + durationMs);
+            t1 = setTimeout(add, delayMs);
+            t2 = setTimeout(remove, delayMs + durationMs);
         } else {
             add();
-            setTimeout(remove, durationMs);
+            t2 = setTimeout(remove, durationMs);
         }
+        if (t1) this._hlTimers.push(t1);
+        this._hlTimers.push(t2);
     }
 
     _stopAll() {
         this._active.forEach(o => { try { o.stop(); } catch (e) {} });
         this._active = [];
+        (this._hlTimers || []).forEach(t => clearTimeout(t));
+        this._hlTimers = [];
         for (const l in this.keyEls || {}) if (this.keyEls[l]) this.keyEls[l].classList.remove('playing');
+        this._playing = false;
+        this._paused = false;
+        this._elapsed = 0;
+        if (this._endTimer) { clearTimeout(this._endTimer); this._endTimer = null; }
+        this._updatePlayBtn();
     }
 
     /* ---------- 分析：重合指数 IC + 卡西斯基 ---------- */
@@ -519,7 +607,7 @@ class VigenereModule {
                 const r = this.icResults[i];
                 const h = (r.ic / maxVal) * (y1 - y0);
                 const x = x0 + i * barW + 1;
-                ctx.fillStyle = (bestM && r.m === bestM) ? 'rgba(244,63,94,0.85)' : 'rgba(79,70,229,0.7)';
+                ctx.fillStyle = (bestM && r.m === bestM) ? 'rgba(244,63,94,0.85)' : 'rgba(37,99,235,0.7)';
                 ctx.fillRect(x, y1 - h, barW - 2, h);
             }
             ctx.fillStyle = '#9ca3af';
@@ -544,6 +632,7 @@ class VigenereModule {
     _bind() {
         document.getElementById('vigEncryptBtn').addEventListener('click', () => this._doEncrypt());
         document.getElementById('vigPlayBtn').addEventListener('click', () => this._play());
+        document.getElementById('vigRestartBtn').addEventListener('click', () => this._restart());
         document.getElementById('vigAnalyzeBtn').addEventListener('click', () => this._analyze());
         document.getElementById('vigKeyLen').addEventListener('input', () => {
             const v = document.getElementById('vigKeyLen').value;

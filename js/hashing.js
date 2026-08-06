@@ -193,7 +193,7 @@ class MusicHash {
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
                 const on = bits[r * 8 + c] === '1';
-                ctx.fillStyle = on ? '#4f46e5' : '#eef2ff';
+                ctx.fillStyle = on ? '#2563eb' : '#dbeafe';
                 ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
                 ctx.strokeStyle = '#fff';
                 ctx.strokeRect(ox + c * cell, oy + r * cell, cell, cell);
@@ -423,7 +423,7 @@ class MusicHash {
             const s = off * hop / sr;
             const x = x0 + ((s - minS) / span) * (x1 - x0);
             const h = (c / maxC) * (H - padT - padB);
-            ctx.fillStyle = (off === bestOff) ? '#f43f5e' : 'rgba(79,70,229,0.7)';
+            ctx.fillStyle = (off === bestOff) ? '#f43f5e' : 'rgba(37,99,235,0.7)';
             ctx.fillRect(x - 1, H - padB - h, 2, h);
         }
 

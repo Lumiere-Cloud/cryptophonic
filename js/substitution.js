@@ -7,6 +7,12 @@ class SubstitutionModule {
     constructor() {
         this.ctx = null;
         this._active = [];
+        this._hlTimers = [];
+        this._playing = false;
+        this._paused = false;
+        this._elapsed = 0;
+        this._endTimer = null;
+        this._noteDur = 0.42;
         this.cipherText = '';
         this.cipherLetters = [];
         this.plainLetters = [];
@@ -153,6 +159,7 @@ class SubstitutionModule {
         const ctx = canvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
         const W = rect.width, H = rect.height;
+        if (W < 4 || H < 4) return;
         canvas.width = W * dpr;
         canvas.height = H * dpr;
         ctx.scale(dpr, dpr);
@@ -181,7 +188,7 @@ class SubstitutionModule {
             ctx.fillRect(x0 + i * barW + 1, y1 - h, barW - 2, h);
         }
 
-        ctx.fillStyle = 'rgba(79,70,229,0.72)';
+        ctx.fillStyle = 'rgba(37,99,235,0.72)';
         for (let i = 0; i < 26; i++) {
             const h = (this.cipherPct[i] / maxVal) * (y1 - y0);
             ctx.fillRect(x0 + i * barW + 1, y1 - h, barW - 2, h);
@@ -203,7 +210,7 @@ class SubstitutionModule {
         for (let i = 0; i < 26; i++) ctx.fillText(String.fromCharCode(65 + i), x0 + i * barW + barW / 2, y1 + 8);
         ctx.textAlign = 'start';
 
-        ctx.fillStyle = 'rgba(79,70,229,0.72)';
+        ctx.fillStyle = 'rgba(37,99,235,0.72)';
         ctx.fillRect(x0, 4, 8, 8);
         ctx.fillStyle = '#9ca3af';
         ctx.font = '9px -apple-system, sans-serif';
@@ -223,18 +230,88 @@ class SubstitutionModule {
         }
     }
 
-    /* ---------- 播放密文音乐 ---------- */
+    /* 画布在向导「实验」步首次可见时由 App 调用重绘（此前可能在隐藏面板中绘制导致尺寸为 0） */
+    refreshFreq() {
+        this._drawFreq();
+    }
+
+    /* ---------- 播放密文音乐（支持暂停 / 继续 / 重新开始） ---------- */
 
     _play() {
         if (!this.noteSeq || !this.noteSeq.length) return;
+        if (this._playing) { this._pause(); return; }
+        if (this._paused) { this._resume(); return; }
+        this._start();
+    }
+
+    _start() {
         this._stopAll();
         const ctx = this._ensureCtx();
-        const d = 0.42;
-        let t = ctx.currentTime + 0.05;
-        for (const note of this.noteSeq) {
+        const d = this._noteDur;
+        this._total = this.noteSeq.length * d;
+        this._playing = true;
+        this._paused = false;
+        this._elapsed = 0;
+        this._playStart = ctx.currentTime;
+        this._scheduleFrom(0, ctx.currentTime + 0.05);
+        this._updatePlayBtn();
+        this._endTimer = setTimeout(() => this._finish(), this._total * 1000 + 300);
+    }
+
+    _resume() {
+        const ctx = this._ensureCtx();
+        const d = this._noteDur;
+        const idx = Math.max(0, Math.min(this.noteSeq.length - 1, Math.floor(this._elapsed / d)));
+        const offset = this._elapsed - idx * d;
+        this._playing = true;
+        this._paused = false;
+        this._playStart = ctx.currentTime - offset;
+        this._scheduleFrom(idx, ctx.currentTime + 0.05);
+        this._updatePlayBtn();
+        const remaining = Math.max(0, this._total - this._elapsed);
+        this._endTimer = setTimeout(() => this._finish(), remaining * 1000 + 300);
+    }
+
+    _pause() {
+        if (!this._playing) return;
+        const ctx = this._ensureCtx();
+        this._elapsed += (ctx.currentTime - (this._playStart || ctx.currentTime));
+        this._stopAll();
+        this._paused = true;
+        this._playing = false;
+        this._updatePlayBtn();
+    }
+
+    _restart() {
+        if (!this.noteSeq || !this.noteSeq.length) return;
+        this._stopAll();
+        this._start();
+    }
+
+    _finish() {
+        this._playing = false;
+        this._paused = false;
+        this._elapsed = 0;
+        this._endTimer = null;
+        this._updatePlayBtn();
+    }
+
+    _scheduleFrom(startIdx, startTime) {
+        const d = this._noteDur;
+        let t = startTime;
+        for (let i = startIdx; i < this.noteSeq.length; i++) {
+            const note = this.noteSeq[i];
             if (note) this._scheduleNote(note, t, d);
             t += d;
         }
+    }
+
+    _updatePlayBtn() {
+        const btn = document.getElementById('subPlayBtn');
+        if (!btn) return;
+        if (this._playing) btn.textContent = '\u23F8 暂停';
+        else if (this._paused) btn.textContent = '\u25B6 继续播放';
+        else btn.textContent = '\u25B6 播放密文音乐';
     }
 
     _scheduleNote(noteName, startTime, duration) {
@@ -281,19 +358,29 @@ class SubstitutionModule {
         const el = this.keyEls[letter];
         const add = () => { if (el) el.classList.add('playing'); };
         const remove = () => { if (el) el.classList.remove('playing'); };
+        let t1 = null, t2;
         if (delayMs > 0) {
-            setTimeout(add, delayMs);
-            setTimeout(remove, delayMs + durationMs);
+            t1 = setTimeout(add, delayMs);
+            t2 = setTimeout(remove, delayMs + durationMs);
         } else {
             add();
-            setTimeout(remove, durationMs);
+            t2 = setTimeout(remove, durationMs);
         }
+        if (t1) this._hlTimers.push(t1);
+        this._hlTimers.push(t2);
     }
 
     _stopAll() {
         this._active.forEach(o => { try { o.stop(); } catch (e) {} });
         this._active = [];
-        for (const l in this.keyEls) this.keyEls[l].classList.remove('playing');
+        (this._hlTimers || []).forEach(t => clearTimeout(t));
+        this._hlTimers = [];
+        for (const l in this.keyEls) if (this.keyEls[l]) this.keyEls[l].classList.remove('playing');
+        this._playing = false;
+        this._paused = false;
+        this._elapsed = 0;
+        if (this._endTimer) { clearTimeout(this._endTimer); this._endTimer = null; }
+        this._updatePlayBtn();
     }
 
     /* ---------- 频率分析破解 ---------- */
@@ -487,6 +574,7 @@ class SubstitutionModule {
         });
         document.getElementById('subEncryptBtn').addEventListener('click', () => this._doEncrypt());
         document.getElementById('subPlayBtn').addEventListener('click', () => this._play());
+        document.getElementById('subRestartBtn').addEventListener('click', () => this._restart());
         document.getElementById('subCrackBtn').addEventListener('click', () => this._crack());
         document.getElementById('subShowAnswer').addEventListener('change', () => this._renderRecover());
         this._toggleKeys();

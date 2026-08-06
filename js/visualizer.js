@@ -58,7 +58,7 @@ class Visualizer {
         if (viewEnd > viewStart) {
             const vx1 = (viewStart / dur) * w;
             const vx2 = (viewEnd / dur) * w;
-            ctx.fillStyle = 'rgba(79,70,229,0.08)';
+            ctx.fillStyle = 'rgba(37,99,235,0.08)';
             ctx.fillRect(vx1, 0, vx2 - vx1, h);
         }
 
@@ -74,14 +74,14 @@ class Visualizer {
             ctx.lineTo(x, y);
         }
         ctx.closePath();
-        ctx.fillStyle = 'rgba(79,70,229,0.15)';
+        ctx.fillStyle = 'rgba(37,99,235,0.15)';
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(79,70,229,0.25)';
+        ctx.strokeStyle = 'rgba(37,99,235,0.25)';
         ctx.lineWidth = 0.5;
         ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
 
-        ctx.strokeStyle = '#4f46e5';
+        ctx.strokeStyle = '#2563eb';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let i = 0; i < data.length; i++) {
@@ -116,7 +116,7 @@ class Visualizer {
         ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
 
-        ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5;
         ctx.beginPath();
         for (let i = 0; i < w; i++) {
             const y = ((1 - data[Math.floor(i / w * len)]) / 2) * h;
@@ -167,8 +167,8 @@ class Visualizer {
         }
         ctx.lineTo(w, h); ctx.closePath();
         const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, 'rgba(79,70,229,0.5)');
-        grad.addColorStop(1, 'rgba(79,70,229,0.05)');
+        grad.addColorStop(0, 'rgba(37,99,235,0.5)');
+        grad.addColorStop(1, 'rgba(37,99,235,0.05)');
         ctx.fillStyle = grad; ctx.fill();
 
         ctx.beginPath();
@@ -177,7 +177,7 @@ class Visualizer {
             const y = h - ((magData[i] - minMag) / range) * h;
             i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.2; ctx.stroke();
 
         if (peakIdx >= 0 && peakIdx < maxBin) {
             const pf = peakIdx * binWidth;

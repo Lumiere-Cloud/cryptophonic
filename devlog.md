@@ -370,6 +370,33 @@ WAV File → AudioContext.decodeAudioData() → Stego.decode() → String (隐�
 - **零回归**：全部模块类零改动，仅重构 HTML 骨架与 CSS；保留全部 152 个元素 ID
 - 验证：全部 JS 通过 `node --check`；Chrome 无头渲染（路线卡/钢琴/映射表/字母条均正常注入、无控制台错误）+ iframe 交互测试（路由切换、向导导航、完成标记、进度同步）全部通过
 
+### 2026-08-06 — 沉浸式工作台 UI 重构 Phase 3（四步向导全铺开）+ 色彩体系改为蓝色
+
+- **六模块全部工作台化**：将「音频可视化」「音频隐写术」「替代密码」「维吉尼亚」4 个剩余模块套入 StepWizard 四步向导，至此 6/6 工作台统一为 ①概念 → ②观察 → ③实验 → ④洞察
+  - 可视化：②观察=信号源选择（振荡器/文件），③实验=播放 + 波形/频谱 + 音高检测
+  - 隐写：②观察=选择载体音频，③实验=编码嵌入 + 解码提取双面板
+  - 替代：②观察=加密生成密文音乐，③实验=频率分析破解 + 交互式猜测
+  - 维吉尼亚：②观察=加密，③实验=IC/卡西斯基密钥长度检测 + 逐列恢复
+  - 每模块配概念/洞察教学卡（核心概念 + 密码学映射 + 标记完成按钮）
+- **色彩体系改为蓝色**（原靛紫 → 蓝）：
+  - 令牌：`--primary: #2563eb`、`--primary-strong: #1e40af`、`--primary-soft: #eff6ff`、`--primary-line: #bfdbfe`
+  - 渐变伙伴 `#7c6ff0 → #60a5fa`、阴影 `rgba(79,70,229…) → rgba(37,99,235…)`、高亮 `#c7cdff → #bfdbfe`
+  - 同步更新 4 个 JS 文件的 Canvas 画布颜色（visualizer / substitution / vigen / hashing）
+- 验证：全部 JS 通过 `node --check`；152 个元素 ID 无缺失；6 向导 24 面板结构完整；Chrome 无头渲染 + iframe 交互测试（6 模块路由切换、向导导航、完成标记、进度同步）全部通过；无头检查计算样式确认蓝色 `rgb(37,99,235)` 实际生效
+
+### 2026-08-06 — 界面优化：重置进度 + 频率图修复 + 密文音乐播放控制
+
+- **重置学习进度**：侧栏新增「重置学习进度」按钮（confirm 确认后清空 `cryptophonic:v1`）；新增 `_renderRoadmapDone()` 使路线图卡片完成态可实时刷新，`_complete()` 时同步更新路线图卡片
+- **修复频率图不显示（替代 / 维吉尼亚）**：根因是 `_drawFreq/_drawIc` 在向导「实验」步隐藏（`display:none`）时 `getBoundingClientRect()` 返回 0，画布 buffer 被设为 0 尺寸 → 图表空白/错位
+  - 两模块画布绘制加尺寸守卫（W/H < 4 时跳过）
+  - 新增公开方法：`SubstitutionModule.refreshFreq()`、`VigenereModule.refresh()`
+  - `app.js` 向导 `onChange` 钩子：切换到「实验」步（index 2）时自动重绘两模块画布
+- **密文音乐播放控制（替代 / 维吉尼亚）**：`_play()` 重构为 播放/暂停/继续 切换状态机，新增 `_start/_resume/_pause/_restart/_finish/_scheduleFrom/_updatePlayBtn`
+  - 暂停记录 `_elapsed`（AudioContext currentTime 偏移），继续从断点调度剩余音符，重新开始清零从头播放
+  - `_highlight` 追踪定时器，`_stopAll` 统一清理（修复暂停后琴键高亮残留）
+  - UI：播放按钮变为「播放/暂停/继续」切换 + 新增「重新开始」按钮（`.sub-play-row` 双按钮行）
+- 验证：全部 JS 通过 `node --check`；152+ ID 无缺失；Chrome 无头交互测试全部通过（画布尺寸 815/830 且有像素内容、freq 框位于检测按钮上方、播放暂停/继续/重启状态正确、重置后进度/路线图/计数全部清零）
+
 ### 待办
 
 - [ ] 模块五增强：单表替代的攻击可视化（逐步"已知明文→猜字母"过程动画）

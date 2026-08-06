@@ -44,6 +44,7 @@ class App {
         this._bindRoadmap();
         this._bindWizards();
         this._bindOnboarding();
+        this._bindResetProgress();
         this._renderProgress();
         this._updateAppbar();
         this._startLoop();
@@ -123,7 +124,10 @@ class App {
                 '<div class="roadmap-title">' + m.title + '</div>' +
                 '<div class="roadmap-tag">' + m.tag + '</div>' +
                 '<div class="roadmap-desc">' + m.desc + '</div>';
-            if (m.tab) card.addEventListener('click', () => this._switchTab(m.tab));
+            if (m.tab) {
+                card.dataset.tab = m.tab;
+                card.addEventListener('click', () => this._switchTab(m.tab));
+            }
             else card.addEventListener('click', () => this._toast('第 7 周「组合应用」模块规划中，敬请期待'));
             frag.appendChild(card);
         });
@@ -164,6 +168,16 @@ class App {
         p.completed[tab] = 1;
         this._saveProgress(p);
         this._renderProgress();
+        this._renderRoadmapDone();
+    }
+
+    _renderRoadmapDone() {
+        document.querySelectorAll('#roadmapGrid .roadmap-card[data-tab]').forEach(card => {
+            const done = this._isCompleted(card.dataset.tab);
+            card.classList.toggle('done', done);
+            const st = card.querySelector('.roadmap-state');
+            if (st) st.textContent = done ? '\u2713' : '';
+        });
     }
 
     _renderProgress() {
@@ -190,6 +204,12 @@ class App {
         document.querySelectorAll('.wizard').forEach(w => {
             const mod = w.dataset.module;
             this.wizards[mod] = new StepWizard(w, {
+                onChange: (i) => {
+                    if (i === 2) {
+                        if (mod === 'sub' && this.substitution) this.substitution.refreshFreq();
+                        if (mod === 'vig' && this.vigenere) this.vigenere.refresh();
+                    }
+                },
                 onFinish: (wiz) => {
                     this._complete(mod);
                     w.querySelectorAll('.complete-btn[data-complete]').forEach(b => {
@@ -238,6 +258,16 @@ class App {
         el.classList.add('show');
         clearTimeout(this._toastTimer);
         this._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    _bindResetProgress() {
+        document.getElementById('resetProgressBtn').addEventListener('click', () => {
+            if (!window.confirm('确定要清空所有学习进度吗？此操作不可恢复。')) return;
+            try { localStorage.removeItem(this._progressKey()); } catch (e) {}
+            this._renderProgress();
+            this._renderRoadmapDone();
+            this._toast('学习进度已重置');
+        });
     }
 
     _bindUI() {
