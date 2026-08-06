@@ -1,3 +1,18 @@
+const ROADMAP = [
+    { tab: 'viz', icon: '\u2669', week: '第 1 周', title: '音频可视化', tag: '信号 · 时域 / 频域', desc: '认识「信号」的两种语言 —— 先听懂，再谈保密。' },
+    { tab: 'stego', icon: '\u266F', week: '第 2 周', title: '音频隐写术', tag: '隐蔽信道 · 鲁棒性', desc: '把秘密藏进音乐的最低位，听上去毫无变化。' },
+    { tab: 'codebook', icon: '\u266B', week: '第 3 周', title: '音乐密码本', tag: '编码 · 码本', desc: '一张琴键映射表，就是最朴素也最直白的密码。' },
+    { tab: 'hash', icon: '\u266C', week: '第 4 周', title: '音乐哈希', tag: '指纹 · 雪崩效应', desc: '给声音盖章：鲁棒的耳朵 vs 严格的指纹仪。' },
+    { tab: 'sub', icon: '\u266A', week: '第 5 周', title: '替代密码', tag: '频率分析 · 密钥空间', desc: '换名字不换频率 —— 统计规律把单表替代全部击破。' },
+    { tab: 'vig', icon: '\u266D', week: '第 6 周', title: '维吉尼亚密码', tag: '多表替代 · 卡西斯基', desc: '多个凯撒轮换把分布压平，再用 IC 与卡西斯基拆解。' },
+    { tab: '', icon: '\u2726', week: '第 7 周', title: '组合应用', tag: '综合实践 · 规划中', desc: '把隐写 + 替代组合起来，设计一首你自己的「音乐密信」。' }
+];
+
+const MODULE_NAMES = {
+    home: '学习路线', viz: '音频可视化', stego: '音频隐写术',
+    codebook: '音乐密码本', hash: '音乐哈希', sub: '替代密码', vig: '维吉尼亚'
+};
+
 class App {
     constructor() {
         this.engine = new AudioEngine();
@@ -13,7 +28,8 @@ class App {
         this.currentSource = 'file';
         this._overview = null;
         this._fileEnded = false;
-        this.currentTab = 'viz';
+        this.currentTab = 'home';
+        this._toastTimer = null;
 
         this._stegoEncodeBuffer = null;
         this._stegoDecodeBuffer = null;
@@ -25,6 +41,11 @@ class App {
         this._bindHash();
         this._bindSubstitution();
         this._bindVigenere();
+        this._bindRoadmap();
+        this._bindWizards();
+        this._bindOnboarding();
+        this._renderProgress();
+        this._updateAppbar();
         this._startLoop();
     }
 
@@ -45,22 +66,178 @@ class App {
     }
 
     _bindTabs() {
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tab = btn.dataset.tab;
-                if (tab === this.currentTab) return;
-                this.currentTab = tab;
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
-                if (tab !== 'viz' && this.engine.isPlaying) {
-                    this.engine.stop('keepLoaded');
-                    this._updateTransport(false);
-                    document.getElementById('infoStatus').textContent = '已切换';
+        document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+            btn.addEventListener('click', () => this._switchTab(btn.dataset.tab));
+        });
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+    }
+
+    _switchTab(tab) {
+        if (tab === this.currentTab) return;
+        this.currentTab = tab;
+
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        const target = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+        if (target) target.classList.add('active');
+
+        if (this.engine.isPlaying && tab !== 'viz') {
+            this.engine.stop('keepLoaded');
+            this._updateTransport(false);
+            document.getElementById('infoStatus').textContent = '已切换';
+        }
+
+        this._markVisited(tab);
+        this._updateAppbar();
+        document.getElementById('sidebar').classList.remove('open');
+        const ws = document.querySelector('.workspace');
+        if (ws) ws.scrollTop = 0;
+    }
+
+    _updateAppbar() {
+        const el = document.getElementById('appbarModule');
+        if (this.currentTab === 'home') {
+            el.textContent = '学习路线';
+        } else {
+            el.innerHTML = '<span class="appbar-crumb">工作台</span>' + (MODULE_NAMES[this.currentTab] || '');
+        }
+    }
+
+    /* ========= 学习路线 & 进度 ========= */
+
+    _bindRoadmap() {
+        const grid = document.getElementById('roadmapGrid');
+        const frag = document.createDocumentFragment();
+        ROADMAP.forEach(m => {
+            const done = m.tab ? this._isCompleted(m.tab) : false;
+            const card = document.createElement('div');
+            card.className = 'roadmap-card' + (m.tab ? '' : ' locked') + (done ? ' done' : '');
+            card.innerHTML =
+                '<div class="roadmap-top">' +
+                '<span class="roadmap-icon">' + m.icon + '</span>' +
+                '<span class="roadmap-week">' + m.week + '</span>' +
+                '<span class="roadmap-state">' + (done ? '\u2713' : (m.tab ? '' : '\uD83D\uDD12')) + '</span>' +
+                '</div>' +
+                '<div class="roadmap-title">' + m.title + '</div>' +
+                '<div class="roadmap-tag">' + m.tag + '</div>' +
+                '<div class="roadmap-desc">' + m.desc + '</div>';
+            if (m.tab) card.addEventListener('click', () => this._switchTab(m.tab));
+            else card.addEventListener('click', () => this._toast('第 7 周「组合应用」模块规划中，敬请期待'));
+            frag.appendChild(card);
+        });
+        grid.appendChild(frag);
+    }
+
+    _progressKey() { return 'cryptophonic:v1'; }
+
+    _loadProgress() {
+        try {
+            const p = JSON.parse(localStorage.getItem(this._progressKey()));
+            if (p && typeof p === 'object') return p;
+        } catch (e) {}
+        return { visited: {}, completed: {} };
+    }
+
+    _saveProgress(p) {
+        try { localStorage.setItem(this._progressKey(), JSON.stringify(p)); } catch (e) {}
+    }
+
+    _markVisited(tab) {
+        if (!tab) return;
+        const p = this._loadProgress();
+        if (!p.visited) p.visited = {};
+        if (!p.visited[tab]) { p.visited[tab] = 1; this._saveProgress(p); }
+    }
+
+    _isCompleted(tab) {
+        if (!tab) return false;
+        const p = this._loadProgress();
+        return !!(p.completed && p.completed[tab]);
+    }
+
+    _complete(tab) {
+        if (!tab) return;
+        const p = this._loadProgress();
+        if (!p.completed) p.completed = {};
+        p.completed[tab] = 1;
+        this._saveProgress(p);
+        this._renderProgress();
+    }
+
+    _renderProgress() {
+        const p = this._loadProgress();
+        const completed = p.completed || {};
+        const names = Object.keys(MODULE_NAMES).filter(t => t !== 'home');
+        const doneCount = names.filter(t => completed[t]).length;
+
+        document.getElementById('progressCount').textContent = doneCount + ' / ' + names.length;
+        document.getElementById('progressFill').style.width = (names.length ? doneCount / names.length * 100 : 0) + '%';
+
+        document.querySelectorAll('.nav-item[data-tab]').forEach(n => {
+            const t = n.dataset.tab;
+            if (t !== 'home') n.classList.toggle('done', !!completed[t]);
+        });
+        const homeDone = document.getElementById('homeDoneCount');
+        if (homeDone) homeDone.textContent = doneCount;
+    }
+
+    /* ========= 四步向导 & 引导遮罩 ========= */
+
+    _bindWizards() {
+        this.wizards = {};
+        document.querySelectorAll('.wizard').forEach(w => {
+            const mod = w.dataset.module;
+            this.wizards[mod] = new StepWizard(w, {
+                onFinish: (wiz) => {
+                    this._complete(mod);
+                    w.querySelectorAll('.complete-btn[data-complete]').forEach(b => {
+                        b.classList.add('done');
+                        b.disabled = true;
+                        b.textContent = '\u2714 已完成';
+                    });
+                    wiz.nextBtn.disabled = true;
+                    wiz.nextBtn.style.opacity = '0.6';
+                    wiz.nextBtn.style.cursor = 'not-allowed';
+                    this._toast('已标记完成「' + (MODULE_NAMES[mod] || mod) + '」');
                 }
             });
         });
+        document.querySelectorAll('.complete-btn[data-complete]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mod = btn.dataset.complete;
+                this._complete(mod);
+                btn.classList.add('done');
+                btn.disabled = true;
+                btn.textContent = '\u2714 已完成';
+                this._toast('已标记完成「' + (MODULE_NAMES[mod] || mod) + '」');
+            });
+        });
+    }
+
+    _bindOnboarding() {
+        const ov = document.getElementById('onboarding');
+        const close = () => {
+            ov.classList.remove('open');
+            try { localStorage.setItem('cryptophonic:onboarded', '1'); } catch (e) {}
+        };
+        document.getElementById('onbStart').addEventListener('click', close);
+        document.getElementById('onbClose').addEventListener('click', close);
+        ov.addEventListener('click', e => { if (e.target === ov) close(); });
+        document.getElementById('helpBtn').addEventListener('click', () => ov.classList.add('open'));
+
+        let onboarded = false;
+        try { onboarded = localStorage.getItem('cryptophonic:onboarded') === '1'; } catch (e) {}
+        if (!onboarded) ov.classList.add('open');
+    }
+
+    _toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     _bindUI() {
@@ -313,6 +490,11 @@ class App {
         const btn = document.getElementById('playBtn');
         btn.disabled = false;
         btn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+        const chip = document.getElementById('appbarAudio');
+        if (chip) {
+            chip.className = 'audio-chip' + (playing ? ' playing' : '');
+            chip.innerHTML = playing ? '<span class="dot"></span> 播放中' : '<span class="dot"></span> 待机';
+        }
     }
 
     _seekClick(e) {

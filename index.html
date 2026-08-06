@@ -7,472 +7,690 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="container">
-    <header>
-        <h1>&#9839; CryptoPhonic</h1>
-        <p>音乐与密码学教育平台</p>
+
+<!-- ==================== 侧边栏（工作台导航） ==================== -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon">&#9839;</div>
+        <div>
+            <div class="brand-name">CryptoPhonic</div>
+            <div class="brand-sub">音乐 &#215; 密码学</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">开始</div>
+        <button class="nav-item active" data-tab="home">
+            <span class="nav-icon">&#127891;</span>学习路线
+            <span class="nav-state"></span>
+        </button>
+
+        <div class="nav-section-label">六大工作台</div>
+        <button class="nav-item" data-tab="viz">
+            <span class="nav-icon">&#9833;</span>音频可视化
+            <span class="nav-state"></span>
+        </button>
+        <button class="nav-item" data-tab="stego">
+            <span class="nav-icon">&#9839;</span>音频隐写术
+            <span class="nav-state"></span>
+        </button>
+        <button class="nav-item" data-tab="codebook">
+            <span class="nav-icon">&#9834;</span>音乐密码本
+            <span class="nav-state"></span>
+        </button>
+        <button class="nav-item" data-tab="hash">
+            <span class="nav-icon">&#9836;</span>音乐哈希
+            <span class="nav-state"></span>
+        </button>
+        <button class="nav-item" data-tab="sub">
+            <span class="nav-icon">&#9838;</span>替代密码
+            <span class="nav-state"></span>
+        </button>
+        <button class="nav-item" data-tab="vig">
+            <span class="nav-icon">&#9837;</span>维吉尼亚
+            <span class="nav-state"></span>
+        </button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="progress-label">
+            <span>学习进度</span>
+            <strong id="progressCount">0 / 6</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <button class="help-btn" id="helpBtn">&#10067; 使用指南</button>
+    </div>
+</aside>
+
+<!-- ==================== 主工作区 ==================== -->
+<main class="main">
+    <header class="appbar">
+        <button class="menu-toggle" id="menuToggle">&#9776;</button>
+        <div class="appbar-title">
+            <span id="appbarModule">学习路线</span>
+        </div>
+        <div class="appbar-status">
+            <span class="audio-chip" id="appbarAudio"><span class="dot"></span> 待机</span>
+        </div>
     </header>
 
-    <div class="tabs">
-        <button class="tab-btn active" data-tab="viz">&#9835; 音频可视化</button>
-        <button class="tab-btn" data-tab="stego">&#9839; 音频隐写术</button>
-        <button class="tab-btn" data-tab="codebook">&#9838; 音乐密码本</button>
-        <button class="tab-btn" data-tab="hash">&#9836; 音乐哈希</button>
-        <button class="tab-btn" data-tab="sub">&#9834; 替代密码</button>
-        <button class="tab-btn" data-tab="vig">&#9837; 维吉尼亚</button>
-    </div>
+    <div class="workspace">
 
-    <!-- ============ Tab: Visualization ============ -->
-    <div class="tab-content active" id="tabViz">
-        <div class="card">
-            <div class="source-selector" id="sourceSelector">
-                <button class="source-btn" data-source="osc">信号发生器</button>
-                <button class="source-btn active" data-source="file">音频文件</button>
+        <!-- ============ Home · 学习路线 ============ -->
+        <div class="tab-content active" id="tabHome">
+            <div class="home-hero">
+                <span class="home-badge">&#127925; 六周 &#183; 六大工作台 &#183; 一次美育旅程</span>
+                <h1>用耳朵理解<span class="accent">密码学</span></h1>
+                <p>CryptoPhonic 把抽象的信息安全概念映射成「可以听到、可以看到」的音乐实验。从左侧边栏进入任意工作台，或从下方的课程路线图开始。</p>
+                <div class="home-stats">
+                    <span class="home-stat">&#128218; <strong>6</strong> 大教学模块</span>
+                    <span class="home-stat">&#127929; <strong>6</strong> 种听觉密码</span>
+                    <span class="home-stat">&#9989; 已完成 <strong id="homeDoneCount">0</strong> / 6</span>
+                </div>
+            </div>
+            <div class="roadmap-grid" id="roadmapGrid"></div>
+        </div>
+
+        <!-- ============ Tab: 音频可视化 ============ -->
+        <div class="tab-content" id="tabViz">
+            <div class="module-head">
+                <div class="module-head-title"><span class="module-icon">&#9833;</span> 音频可视化 <span class="module-head-tag">第 1 周</span></div>
+                <div class="module-head-sub">从波形到频谱，先认识「信号」的两种语言 —— 时域与频域，这是理解一切密码的基础。</div>
             </div>
 
-            <div class="controls" id="oscControls">
-                <div class="control-row">
-                    <label>频率</label>
-                    <input type="range" id="freqSlider" min="30" max="2000" value="440" step="0.5">
-                    <span class="value" id="freqDisplay">440.0 Hz</span>
+            <div class="card">
+                <div class="source-selector" id="sourceSelector">
+                    <button class="source-btn" data-source="osc">信号发生器</button>
+                    <button class="source-btn active" data-source="file">音频文件</button>
                 </div>
-                <div class="control-row" style="margin-top:10px">
-                    <label>波形</label>
-                    <div class="wave-types">
-                        <button class="wave-btn" data-wave="sine">正弦</button>
-                        <button class="wave-btn active" data-wave="square">方波</button>
-                        <button class="wave-btn" data-wave="sawtooth">锯齿</button>
-                        <button class="wave-btn" data-wave="triangle">三角</button>
+
+                <div class="controls" id="oscControls">
+                    <div class="control-row">
+                        <label>频率</label>
+                        <input type="range" id="freqSlider" min="30" max="2000" value="440" step="0.5">
+                        <span class="value" id="freqDisplay">440.0 Hz</span>
                     </div>
-                </div>
-            </div>
-
-            <div class="controls active" id="fileControls">
-                <div class="file-input-wrapper">
-                    <input type="file" id="fileInput" accept="audio/*">
-                    <span class="file-name" id="fileName">选择音频文件</span>
-                </div>
-                <div class="file-playback" id="filePlayback">
-                    <div class="file-time-row">
-                        <span class="time-display">
-                            <span class="current" id="currentTime">0:00</span>
-                            <span class="sep">/</span>
-                            <span class="total" id="totalTime">0:00</span>
-                        </span>
-                    </div>
-                    <div class="overall-wrap" id="overallWrap">
-                        <canvas id="overallCanvas"></canvas>
-                        <div class="hover-time" id="hoverTime">0:00</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="viz-grid">
-            <div class="viz-card">
-                <h3>波形图 <span>时域</span></h3>
-                <canvas id="waveformCanvas"></canvas>
-            </div>
-            <div class="viz-card">
-                <h3>频谱图 <span>频域</span></h3>
-                <canvas id="spectrumCanvas"></canvas>
-            </div>
-        </div>
-
-        <div class="info-bar">
-            <span>音高: <strong id="infoPitch">--</strong></span>
-            <span>峰值: <strong id="infoPeak">-- Hz</strong></span>
-            <span>FFT: <strong id="infoFft">2048</strong></span>
-            <span>采样率: <strong id="infoSampleRate">--</strong></span>
-            <span id="infoStatusWrap">状态: <strong id="infoStatus">就绪</strong></span>
-        </div>
-
-        <div class="transport">
-            <button class="transport-btn primary" id="playBtn">&#9654; 播放</button>
-            <button class="transport-btn" id="stopBtn">&#9632; 停止</button>
-        </div>
-    </div>
-
-    <!-- ============ Tab: Steganography ============ -->
-    <div class="tab-content" id="tabStego">
-        <div class="stego-grid">
-
-            <!-- Encode Panel -->
-            <div class="stego-panel">
-                <h4>&#128230; 编码嵌入</h4>
-
-                <div class="stego-row">
-                    <label>载体音频</label>
-                    <div class="stego-file-row">
-                        <input type="file" id="stegoEncodeFile" accept="audio/*">
-                    </div>
-                    <div class="stego-audio-info" id="stegoEncodeInfo" style="display:none">
-                        <span>时长 <strong id="encInfoDuration">--</strong></span>
-                        <span class="label">|</span>
-                        <span>采样率 <strong id="encInfoSampleRate">--</strong></span>
-                        <span class="label">|</span>
-                        <span>声道 <strong id="encInfoChannels">--</strong></span>
-                        <span class="label">|</span>
-                        <span>长度 <strong id="encInfoSamples">--</strong></span>
-                    </div>
-                </div>
-
-                <div class="stego-row">
-                    <label>嵌入方法</label>
-                    <select id="stegoMethod">
-                        <option>LSB (1-bit)</option>
-                        <option>LSB (2-bit)</option>
-                        <option>LSB (4-bit)</option>
-                        <option>Echo (50/120)</option>
-                        <option>Echo (80/200)</option>
-                        <option>Phase Coding</option>
-                    </select>
-                </div>
-
-                <div class="stego-row">
-                    <label>密码（可选）</label>
-                    <input type="password" id="stegoPassword" placeholder="留空则不加密">
-                </div>
-
-                <div class="stego-row">
-                    <label>秘密消息</label>
-                    <textarea id="stegoMessage" placeholder="输入要隐藏的消息…"></textarea>
-                </div>
-
-                <div class="stego-row">
-                    <button class="stego-btn primary" id="encodeBtn">&#9654; 编码嵌入</button>
-                </div>
-
-                <div id="encodeResult" class="stego-result-box" style="display:none"></div>
-                <a id="downloadLink" class="stego-download" style="display:none">&#10515; 下载携带隐写的 WAV 文件</a>
-            </div>
-
-            <!-- Decode Panel -->
-            <div class="stego-panel">
-                <h4>&#128269; 解码提取</h4>
-
-                <div class="stego-row">
-                    <label>隐写音频</label>
-                    <div class="stego-file-row">
-                        <input type="file" id="stegoDecodeFile" accept=".wav,audio/wav">
-                    </div>
-                    <div class="stego-audio-info" id="stegoDecodeInfo" style="display:none">
-                        <span>时长 <strong id="decInfoDuration">--</strong></span>
-                        <span class="label">|</span>
-                        <span>采样率 <strong id="decInfoSampleRate">--</strong></span>
-                        <span class="label">|</span>
-                        <span>声道 <strong id="decInfoChannels">--</strong></span>
-                        <span class="label">|</span>
-                        <span>长度 <strong id="decInfoSamples">--</strong></span>
-                    </div>
-                </div>
-
-                <div class="stego-row">
-                    <label>解码方法</label>
-                    <select id="stegoDecodeMethod">
-                        <option>Auto Detect</option>
-                        <option>LSB (1-bit)</option>
-                        <option>LSB (2-bit)</option>
-                        <option>LSB (4-bit)</option>
-                        <option>Echo (50/120)</option>
-                        <option>Echo (80/200)</option>
-                        <option>Phase Coding</option>
-                    </select>
-                </div>
-
-                <div class="stego-row">
-                    <label>密码</label>
-                    <input type="password" id="stegoDecodePassword" placeholder="与编码时设置的密码一致">
-                </div>
-
-                <div class="stego-row">
-                    <button class="stego-btn primary" id="decodeBtn">&#9654; 解码提取</button>
-                </div>
-
-                <div id="decodeResult" style="display:none"></div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- ============ Tab: Codebook ============ -->
-    <div class="tab-content" id="tabCodebook">
-        <div class="card">
-            <div class="module-title"><span>&#9838;</span> 交互式钢琴 <span class="module-tag">C4&#8211;B6 · 21 白键 + 15 黑键</span></div>
-            <div class="cb-options">
-                <span class="cb-options-label">琴键显示：</span>
-                <label><input type="checkbox" id="optNote" checked> 音名</label>
-                <label><input type="checkbox" id="optSolfege" checked> 唱名</label>
-                <label><input type="checkbox" id="optLetter" checked> 字母</label>
-            </div>
-            <div class="piano" id="piano"></div>
-            <div class="piano-hint">点击琴键试听 · 白键对应 A&#8211;U，黑键对应 V&#8211;Z · 点击字母试听，点击琴键同步高亮字母</div>
-        </div>
-
-        <div class="card">
-            <div class="module-title"><span>&#8644;</span> 文字转音符序列</div>
-            <div class="cb-convert">
-                <div class="cb-block">
-                    <label>输入文本（仅 A&#8211;Z，空格为休止符）</label>
-                    <textarea id="codebookInput" placeholder="例如：HELLO WORLD"></textarea>
-                    <button class="cb-btn primary" id="codebookConvertBtn">&#8594; 转换为音符</button>
-                </div>
-                <div class="cb-block">
-                    <label>音符序列</label>
-                    <div class="cb-seq" id="codebookSequence">--</div>
-                    <button class="cb-btn primary" id="codebookPlayBtn">&#9654; 演奏序列</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="module-title"><span>&#9834;</span> 音阶 & 字母歌 <span class="module-tag">教学演示</span></div>
-            <div class="cb-scale-row">
-                <label>音阶</label>
-                <select id="cbScaleSelect">
-                    <option value="major">C 大调音阶</option>
-                    <option value="minor">a 自然小调</option>
-                    <option value="pentatonic">C 宫五声音阶</option>
-                    <option value="chromatic">C 半音阶</option>
-                </select>
-                <button class="cb-btn primary" id="cbScaleBtn">&#9654; 播放音阶</button>
-            </div>
-            <div class="cb-seq" id="cbScaleDisplay">--</div>
-
-            <div class="cb-scale-row" style="margin-top:14px">
-                <label>字母歌</label>
-                <button class="cb-btn primary" id="cbSongBtn">&#9835; 播放字母歌</button>
-            </div>
-            <div class="cb-seq" id="cbSongDisplay">--</div>
-        </div>
-
-        <div class="card">
-            <div class="module-title"><span>&#8644;</span> 字母 &#8596; 音符全映射表 <span class="module-tag">A&#8211;U 白键 · V&#8211;Z 黑键</span></div>
-            <div class="cb-table" id="codebookTable"></div>
-        </div>
-    </div>
-
-    <!-- ============ Tab: Music Hash ============ -->
-    <div class="tab-content" id="tabHash">
-        <div class="card">
-            <div class="module-title"><span>&#9836;</span> 音频输入 <span class="module-tag">哈希 &amp; 指纹的样本</span></div>
-            <div class="stego-file-row">
-                <input type="file" id="hashFile" accept="audio/*">
-                <span class="file-name" id="hashFileName">选择音频文件</span>
-            </div>
-            <div class="stego-audio-info" id="hashInfo" style="display:none">
-                <span>时长 <strong id="hashInfoDuration">--</strong></span>
-                <span class="label">|</span>
-                <span>采样率 <strong id="hashInfoSampleRate">--</strong></span>
-                <span class="label">|</span>
-                <span>声道 <strong id="hashInfoChannels">--</strong></span>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="module-title"><span>&#8465;</span> 感知哈希 pHash <span class="module-tag">64-bit · 对微小变化鲁棒</span></div>
-            <div class="hash-row">
-                <button class="cb-btn primary" id="phashBtn">&#9654; 计算感知哈希</button>
-                <span class="hash-note">将音频归一化为 8&#215;8 频谱 → DCT → 中值二值化得到 64 bit</span>
-            </div>
-            <div class="hash-grid-row" id="phashGrid" style="display:none">
-                <div class="hash-bits">
-                    <div class="hash-bits-label">二进制（64 bit，每 8 位分组）</div>
-                    <div class="hash-bits-value mono" id="phashBits">--</div>
-                    <div class="hash-bits-label">十六进制</div>
-                    <div class="hash-bits-value mono" id="phashHex">--</div>
-                </div>
-                <canvas id="phashCanvas"></canvas>
-            </div>
-            <div class="hash-compare" id="phashCompare" style="display:none">
-                <button class="cb-btn" id="phashMutateBtn">修改 1 采样点后重算</button>
-                <button class="cb-btn" id="phashNoiseBtn">混入轻微噪声后重算</button>
-                <div id="phashResult" class="stego-result-box" style="display:none"></div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="module-title"><span>&#128274;</span> 密码学哈希 SHA-256 <span class="module-tag">雪崩效应</span></div>
-            <div class="hash-row">
-                <button class="cb-btn primary" id="shaBtn">&#9654; 计算 SHA-256</button>
-                <span class="hash-note">对解码后音频（统一为 16-bit WAV 字节）计算</span>
-            </div>
-            <div class="hash-sha" id="shaResult" style="display:none">
-                <div class="hash-bits-label">原始文件 SHA-256</div>
-                <div class="hash-bits-value mono sha-long" id="shaOriginal">--</div>
-                <div class="hash-row" style="margin-top:10px">
-                    <button class="cb-btn" id="shaMutateBtn">修改 1 采样点后重算</button>
-                    <span class="hash-note" id="shaDiffNote" style="display:none">相差 <strong id="shaDiffCount">--</strong> bit / 256</span>
-                </div>
-                <div class="hash-bits-label" id="shaMutatedLabel" style="display:none">修改后的 SHA-256</div>
-                <div class="hash-bits-value mono sha-long" id="shaMutated">--</div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="module-title"><span>&#127925;</span> 频谱指纹匹配 <span class="module-tag">Shazam 简化版</span></div>
-            <div class="hash-row">
-                <button class="cb-btn primary" id="fpBuildBtn">&#9654; 提取参考指纹</button>
-                <span class="hash-note" id="fpInfo">分帧 → FFT → 峰值对 → 哈希表</span>
-            </div>
-            <div class="hash-row" id="fpQueryRow" style="display:none">
-                <label class="fp-slider-label">查询片段起始</label>
-                <input type="range" id="fpStartSlider" min="0" max="0" step="0.5" value="0">
-                <span class="value" id="fpStartDisplay">0:00</span>
-                <button class="cb-btn primary" id="fpMatchBtn">&#128269; 匹配 3 秒片段</button>
-            </div>
-            <div id="fpResult" class="stego-result-box" style="display:none"></div>
-            <canvas id="fpCanvas"></canvas>
-        </div>
-    </div>
-
-    <!-- ============ Tab: Substitution ============ -->
-    <div class="tab-content" id="tabSub">
-        <div class="card">
-            <div class="module-title"><span>&#9834;</span> 单表替代密码 <span class="module-tag">音乐凯撒 / 仿射</span></div>
-            <div class="sub-enc">
-                <div class="sub-block">
-                    <label>明文（仅 A&#8211;Z，空格为休止符）</label>
-                    <textarea id="subPlain">THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG</textarea>
-                </div>
-                <div class="sub-block">
-                    <label>加密方法</label>
-                    <select id="subMethod">
-                        <option value="caesar">凯撒密码（C = P + k）</option>
-                        <option value="affine">仿射密码（C = a&#183;P + b）</option>
-                    </select>
-                    <div class="sub-key" id="subKeyCaesar">
-                        <div class="sub-key-row">
-                            <label class="fp-slider-label">密钥 k（0&#8211;25）</label>
-                            <input type="range" id="subK" min="0" max="25" value="3" step="1">
-                            <span class="value" id="subKDisplay">3</span>
-                        </div>
-                    </div>
-                    <div class="sub-key" id="subKeyAffine" style="display:none">
-                        <div class="sub-key-row">
-                            <label class="fp-slider-label">乘数 a（需与 26 互质）</label>
-                            <select id="subA">
-                                <option value="5">5（经典）</option>
-                                <option value="1">1</option>
-                                <option value="3">3</option>
-                                <option value="7">7</option>
-                                <option value="9">9</option>
-                                <option value="11">11</option>
-                                <option value="15">15</option>
-                                <option value="17">17</option>
-                                <option value="19">19</option>
-                                <option value="21">21</option>
-                                <option value="23">23</option>
-                                <option value="25">25</option>
-                            </select>
-                        </div>
-                        <div class="sub-key-row">
-                            <label class="fp-slider-label">加数 b（0&#8211;25）</label>
-                            <input type="range" id="subB" min="0" max="25" value="8" step="1">
-                            <span class="value" id="subBDisplay">8</span>
+                    <div class="control-row" style="margin-top:10px">
+                        <label>波形</label>
+                        <div class="wave-types">
+                            <button class="wave-btn" data-wave="sine">正弦</button>
+                            <button class="wave-btn active" data-wave="square">方波</button>
+                            <button class="wave-btn" data-wave="sawtooth">锯齿</button>
+                            <button class="wave-btn" data-wave="triangle">三角</button>
                         </div>
                     </div>
                 </div>
-                <div class="sub-block">
-                    <button class="cb-btn primary" id="subEncryptBtn">&#128274; 加密并生成密文音乐</button>
-                    <label style="margin-top:10px">密文</label>
-                    <div class="cb-seq mono" id="subCipher">--</div>
-                    <label style="margin-top:10px">音符序列（密文字母 &#8594; 音高）</label>
-                    <div class="cb-seq" id="subNotes">--</div>
-                    <button class="cb-btn primary" id="subPlayBtn">&#9654; 播放密文音乐</button>
+
+                <div class="controls active" id="fileControls">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="fileInput" accept="audio/*">
+                        <span class="file-name" id="fileName">选择音频文件</span>
+                    </div>
+                    <div class="file-playback" id="filePlayback">
+                        <div class="file-time-row">
+                            <span class="time-display">
+                                <span class="current" id="currentTime">0:00</span>
+                                <span class="sep">/</span>
+                                <span class="total" id="totalTime">0:00</span>
+                            </span>
+                        </div>
+                        <div class="overall-wrap" id="overallWrap">
+                            <canvas id="overallCanvas"></canvas>
+                            <div class="hover-time" id="hoverTime">0:00</div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="sub-strip" id="subStrip"></div>
-            <div class="piano-hint">每个密文字母按「音乐密码本」映射为固定音高（A&#8211;U&#8594;白键，V&#8211;Z&#8594;黑键）。密钥空间：凯撒仅 26 种，仿射 312 种，任意单表替代 &#8776; 4&#215;10&#178;&#8310; 种 —— 但频率分析可全部击破。</div>
+
+            <div class="viz-grid">
+                <div class="viz-card">
+                    <h3>波形图 <span>时域</span></h3>
+                    <canvas id="waveformCanvas"></canvas>
+                </div>
+                <div class="viz-card">
+                    <h3>频谱图 <span>频域</span></h3>
+                    <canvas id="spectrumCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="info-bar">
+                <span>音高: <strong id="infoPitch">--</strong></span>
+                <span>峰值: <strong id="infoPeak">-- Hz</strong></span>
+                <span>FFT: <strong id="infoFft">2048</strong></span>
+                <span>采样率: <strong id="infoSampleRate">--</strong></span>
+                <span id="infoStatusWrap">状态: <strong id="infoStatus">就绪</strong></span>
+            </div>
+
+            <div class="transport">
+                <button class="transport-btn primary" id="playBtn">&#9654; 播放</button>
+                <button class="transport-btn" id="stopBtn">&#9632; 停止</button>
+            </div>
         </div>
 
-        <div class="card">
-            <div class="module-title"><span>&#128202;</span> 频率分析破解 <span class="module-tag">单表替代保留字母频率</span></div>
-            <div class="sub-freq-wrap">
-                <canvas id="subFreqCanvas"></canvas>
-                <span class="hash-note" id="subFreqSummary">加密后自动统计密文字母频率（蓝柱），与英语字母频率参考（灰柱）对比 —— 形状几乎相同，只是字母被「换名字」了。</span>
+        <!-- ============ Tab: 音频隐写术 ============ -->
+        <div class="tab-content" id="tabStego">
+            <div class="module-head">
+                <div class="module-head-title"><span class="module-icon">&#9839;</span> 音频隐写术 <span class="module-head-tag">第 2 周</span></div>
+                <div class="module-head-sub">把秘密消息藏进看似正常的音乐里 —— 理解「隐蔽信道」与「鲁棒性 / 容量」的权衡。</div>
             </div>
-            <div class="sub-crack">
-                <button class="cb-btn primary" id="subCrackBtn">&#128270; 自动破解（尝试全部 312 种仿射密钥）</button>
-                <div id="subCrackResult" class="stego-result-box" style="display:none"></div>
+
+            <div class="stego-grid">
+                <div class="stego-panel">
+                    <h4>&#128230; 编码嵌入</h4>
+                    <div class="stego-row">
+                        <label>载体音频</label>
+                        <div class="stego-file-row">
+                            <input type="file" id="stegoEncodeFile" accept="audio/*">
+                        </div>
+                        <div class="stego-audio-info" id="stegoEncodeInfo" style="display:none">
+                            <span>时长 <strong id="encInfoDuration">--</strong></span>
+                            <span class="label">|</span>
+                            <span>采样率 <strong id="encInfoSampleRate">--</strong></span>
+                            <span class="label">|</span>
+                            <span>声道 <strong id="encInfoChannels">--</strong></span>
+                            <span class="label">|</span>
+                            <span>长度 <strong id="encInfoSamples">--</strong></span>
+                        </div>
+                    </div>
+                    <div class="stego-row">
+                        <label>嵌入方法</label>
+                        <select id="stegoMethod">
+                            <option>LSB (1-bit)</option>
+                            <option>LSB (2-bit)</option>
+                            <option>LSB (4-bit)</option>
+                            <option>Echo (50/120)</option>
+                            <option>Echo (80/200)</option>
+                            <option>Phase Coding</option>
+                        </select>
+                    </div>
+                    <div class="stego-row">
+                        <label>密码（可选）</label>
+                        <input type="password" id="stegoPassword" placeholder="留空则不加密">
+                    </div>
+                    <div class="stego-row">
+                        <label>秘密消息</label>
+                        <textarea id="stegoMessage" placeholder="输入要隐藏的消息…"></textarea>
+                    </div>
+                    <div class="stego-row">
+                        <button class="stego-btn primary" id="encodeBtn">&#9654; 编码嵌入</button>
+                    </div>
+                    <div id="encodeResult" class="stego-result-box" style="display:none"></div>
+                    <a id="downloadLink" class="stego-download" style="display:none">&#10515; 下载携带隐写的 WAV 文件</a>
+                </div>
+
+                <div class="stego-panel">
+                    <h4>&#128269; 解码提取</h4>
+                    <div class="stego-row">
+                        <label>隐写音频</label>
+                        <div class="stego-file-row">
+                            <input type="file" id="stegoDecodeFile" accept=".wav,audio/wav">
+                        </div>
+                        <div class="stego-audio-info" id="stegoDecodeInfo" style="display:none">
+                            <span>时长 <strong id="decInfoDuration">--</strong></span>
+                            <span class="label">|</span>
+                            <span>采样率 <strong id="decInfoSampleRate">--</strong></span>
+                            <span class="label">|</span>
+                            <span>声道 <strong id="decInfoChannels">--</strong></span>
+                            <span class="label">|</span>
+                            <span>长度 <strong id="decInfoSamples">--</strong></span>
+                        </div>
+                    </div>
+                    <div class="stego-row">
+                        <label>解码方法</label>
+                        <select id="stegoDecodeMethod">
+                            <option>Auto Detect</option>
+                            <option>LSB (1-bit)</option>
+                            <option>LSB (2-bit)</option>
+                            <option>LSB (4-bit)</option>
+                            <option>Echo (50/120)</option>
+                            <option>Echo (80/200)</option>
+                            <option>Phase Coding</option>
+                        </select>
+                    </div>
+                    <div class="stego-row">
+                        <label>密码</label>
+                        <input type="password" id="stegoDecodePassword" placeholder="与编码时设置的密码一致">
+                    </div>
+                    <div class="stego-row">
+                        <button class="stego-btn primary" id="decodeBtn">&#9654; 解码提取</button>
+                    </div>
+                    <div id="decodeResult" style="display:none"></div>
+                </div>
             </div>
-            <div class="sub-guess" id="subGuessWrap" style="display:none">
-                <div class="sub-guess-title">交互式猜测映射（拖动下拉框修正自动破解的结果）</div>
-                <div class="sub-guess-grid" id="subGuessGrid"></div>
-                <div class="sub-recover">
+        </div>
+
+        <!-- ============ Tab: 音乐密码本（试点 · 四步向导） ============ -->
+        <div class="tab-content" id="tabCodebook">
+            <div class="module-head">
+                <div class="module-head-title"><span class="module-icon">&#9834;</span> 音乐密码本 <span class="module-head-tag">第 3 周</span></div>
+                <div class="module-head-sub">一张琴键映射表，就是最朴素的密码。按 ①概念 &#8594; ②观察 &#8594; ③实验 &#8594; ④洞察 的顺序完成本工作台。</div>
+            </div>
+
+            <div class="wizard" data-module="codebook">
+                <div class="wizard-nav">
+                    <button class="wizard-step" data-step="0">&#9312; 概念</button>
+                    <button class="wizard-step" data-step="1">&#9313; 观察</button>
+                    <button class="wizard-step" data-step="2">&#9314; 实验</button>
+                    <button class="wizard-step" data-step="3">&#9315; 洞察</button>
+                </div>
+
+                <div class="wizard-body">
+                    <!-- ① 概念 -->
+                    <section class="wizard-panel" data-panel="0">
+                        <div class="concept-card">
+                            <div class="concept-kicker">Core Idea</div>
+                            <h3>什么是「密码本」？</h3>
+                            <p>最朴素的密码，就是一张「对照表」：把 26 个明文字母，一一对应到另一个符号系统。CryptoPhonic 用它对应到<b>钢琴音符</b> —— 于是每一个字母都拥有了自己的音高。</p>
+                            <ul class="concept-points">
+                                <li><span class="li-num">1</span><span><b>编码</b>：字母 &#8594; 音符，是「编码」最直观的例子 —— 信息换了一种载体。</span></li>
+                                <li><span class="li-num">2</span><span><b>码本就是密钥</b>：换一张映射表 = 换一套密码，同一句话的旋律就完全不同。</span></li>
+                                <li><span class="li-num">3</span><span><b>一次一密的思想雏形</b>：如果码本用完即弃、每次不同，就接近「一次一密」了。</span></li>
+                            </ul>
+                            <div class="concept-music">&#127929; <b>听觉预览</b>：HELLO WORLD 会唱成 C4 C4 G4 G4 A4 A4 G4 · E4 F4 F4 E4 —— 听出来了吗？这就是最古老的「音乐暗号」。</div>
+                        </div>
+                    </section>
+
+                    <!-- ② 观察 -->
+                    <section class="wizard-panel" data-panel="1">
+                        <div class="card">
+                            <div class="module-title"><span>&#9834;</span> 交互式钢琴 <span class="module-tag">C4&#8211;B6 · 21 白键 + 15 黑键</span></div>
+                            <div class="cb-options">
+                                <span class="cb-options-label">琴键显示：</span>
+                                <label><input type="checkbox" id="optNote" checked> 音名</label>
+                                <label><input type="checkbox" id="optSolfege" checked> 唱名</label>
+                                <label><input type="checkbox" id="optLetter" checked> 字母</label>
+                            </div>
+                            <div class="piano" id="piano"></div>
+                            <div class="piano-hint">点击琴键试听 · 白键对应 A&#8211;U，黑键对应 V&#8211;Z · 点击字母试听，点击琴键同步高亮字母</div>
+                        </div>
+                        <div class="card">
+                            <div class="module-title"><span>&#8644;</span> 字母 &#8596; 音符全映射表 <span class="module-tag">这就是「码本」</span></div>
+                            <div class="cb-table" id="codebookTable"></div>
+                            <div class="piano-hint">向下看：这 26 行就是完整的密码本。同一个字母被谁替换，完全由这张表决定。</div>
+                        </div>
+                    </section>
+
+                    <!-- ③ 实验 -->
+                    <section class="wizard-panel" data-panel="2">
+                        <div class="card">
+                            <div class="module-title"><span>&#8644;</span> 文字转音符序列 <span class="module-tag">编码实验</span></div>
+                            <div class="cb-convert">
+                                <div class="cb-block">
+                                    <label>输入文本（仅 A&#8211;Z，空格为休止符）</label>
+                                    <textarea id="codebookInput" placeholder="例如：HELLO WORLD"></textarea>
+                                    <button class="cb-btn primary" id="codebookConvertBtn">&#8594; 转换为音符</button>
+                                </div>
+                                <div class="cb-block">
+                                    <label>音符序列</label>
+                                    <div class="cb-seq" id="codebookSequence">--</div>
+                                    <button class="cb-btn primary" id="codebookPlayBtn">&#9654; 演奏序列</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="module-title"><span>&#9834;</span> 音阶 & 字母歌 <span class="module-tag">旋律对照</span></div>
+                            <div class="cb-scale-row">
+                                <label>音阶</label>
+                                <select id="cbScaleSelect">
+                                    <option value="major">C 大调音阶</option>
+                                    <option value="minor">a 自然小调</option>
+                                    <option value="pentatonic">C 宫五声音阶</option>
+                                    <option value="chromatic">C 半音阶</option>
+                                </select>
+                                <button class="cb-btn primary" id="cbScaleBtn">&#9654; 播放音阶</button>
+                            </div>
+                            <div class="cb-seq" id="cbScaleDisplay">--</div>
+
+                            <div class="cb-scale-row" style="margin-top:14px">
+                                <label>字母歌</label>
+                                <button class="cb-btn primary" id="cbSongBtn">&#9835; 播放字母歌</button>
+                            </div>
+                            <div class="cb-seq" id="cbSongDisplay">--</div>
+                        </div>
+                    </section>
+
+                    <!-- ④ 洞察 -->
+                    <section class="wizard-panel" data-panel="3">
+                        <div class="insight-card">
+                            <div class="insight-kicker">Insight &#183; 密码学映射</div>
+                            <h3>「换名字」为什么就能保密？</h3>
+                            <p>你把 <b>HELLO</b> 换成 <b>C4 C4 G4 G4</b> 的那一刻，信息就变成了只有「知道码本的人」能听懂的声音。但请注意 —— 频率分析告诉我们，<b>换名字不换频率</b>：只要码本是固定的，字母出现的统计规律就原样保留。</p>
+                            <ul class="insight-points">
+                                <li><span class="li-num">1</span><span><b>编码与码本</b>：替换的唯一规则是「查表」—— 这正是替代密码的基础。</span></li>
+                                <li><span class="li-num">2</span><span><b>码本的秘密性</b>：保密靠码本本身，一旦码本泄露，密码即破。</span></li>
+                                <li><span class="li-num">3</span><span><b>下一步</b>：第 5 周我们会亲自看到，固定码本如何被频率分析击破。</span></li>
+                            </ul>
+                            <div class="insight-cta">
+                                <button class="complete-btn" data-complete="codebook">&#10004; 标记本工作台完成</button>
+                                <span class="hash-note">完成后将计入左侧学习进度</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="wizard-footer">
+                    <button class="cb-btn wizard-prev">&#8592; 上一步</button>
+                    <span class="wizard-count">步骤 <strong>1</strong> / 4</span>
+                    <button class="cb-btn primary wizard-next">下一步 &#8594;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Tab: 音乐哈希（试点 · 四步向导） ============ -->
+        <div class="tab-content" id="tabHash">
+            <div class="module-head">
+                <div class="module-head-title"><span class="module-icon">&#9836;</span> 音乐哈希 <span class="module-head-tag">第 4 周</span></div>
+                <div class="module-head-sub">给声音「盖章」：感知哈希像耳朵，密码学哈希像指纹仪。按 ①概念 &#8594; ②观察 &#8594; ③实验 &#8594; ④洞察 的顺序完成本工作台。</div>
+            </div>
+
+            <div class="wizard" data-module="hash">
+                <div class="wizard-nav">
+                    <button class="wizard-step" data-step="0">&#9312; 概念</button>
+                    <button class="wizard-step" data-step="1">&#9313; 观察</button>
+                    <button class="wizard-step" data-step="2">&#9314; 实验</button>
+                    <button class="wizard-step" data-step="3">&#9315; 洞察</button>
+                </div>
+
+                <div class="wizard-body">
+                    <!-- ① 概念 -->
+                    <section class="wizard-panel" data-panel="0">
+                        <div class="concept-card">
+                            <div class="concept-kicker">Core Idea</div>
+                            <h3>哈希：给声音盖一个「戳」</h3>
+                            <p>哈希函数把任意长度的数据压缩成固定长度的「指纹」。同样一段声音，有两种盖戳方式，答案完全不同：</p>
+                            <ul class="concept-points">
+                                <li><span class="li-num">1</span><span><b>感知哈希 pHash</b>：关心「听起来像什么」。轻轻改一点，指纹几乎不变（鲁棒性）。</span></li>
+                                <li><span class="li-num">2</span><span><b>密码学哈希 SHA-256</b>：关心「字节是什么」。改 1 个采样点，256 位指纹约一半翻转（雪崩效应）。</span></li>
+                                <li><span class="li-num">3</span><span><b>频谱指纹</b>：像 Shazam 那样，用一小段片段就能认出整首歌在哪。</span></li>
+                            </ul>
+                            <div class="concept-music">&#127929; <b>听觉联想</b>：pHash 是「这首歌好耳熟」，SHA-256 是「这份文件一个字都不能错」。</div>
+                        </div>
+                    </section>
+
+                    <!-- ② 观察 -->
+                    <section class="wizard-panel" data-panel="1">
+                        <div class="card">
+                            <div class="module-title"><span>&#9836;</span> 音频输入 <span class="module-tag">哈希 &amp; 指纹的样本</span></div>
+                            <div class="stego-file-row">
+                                <input type="file" id="hashFile" accept="audio/*">
+                                <span class="file-name" id="hashFileName">选择音频文件</span>
+                            </div>
+                            <div class="stego-audio-info" id="hashInfo" style="display:none">
+                                <span>时长 <strong id="hashInfoDuration">--</strong></span>
+                                <span class="label">|</span>
+                                <span>采样率 <strong id="hashInfoSampleRate">--</strong></span>
+                                <span class="label">|</span>
+                                <span>声道 <strong id="hashInfoChannels">--</strong></span>
+                            </div>
+                            <div class="piano-hint">先选一首音频作为实验对象，然后进入「实验」步骤计算它的三种指纹。</div>
+                        </div>
+                    </section>
+
+                    <!-- ③ 实验 -->
+                    <section class="wizard-panel" data-panel="2">
+                        <div class="card">
+                            <div class="module-title"><span>&#8465;</span> 感知哈希 pHash <span class="module-tag">64-bit · 对微小变化鲁棒</span></div>
+                            <div class="hash-row">
+                                <button class="cb-btn primary" id="phashBtn">&#9654; 计算感知哈希</button>
+                                <span class="hash-note">将音频归一化为 8&#215;8 频谱 → DCT → 中值二值化得到 64 bit</span>
+                            </div>
+                            <div class="hash-grid-row" id="phashGrid" style="display:none">
+                                <div class="hash-bits">
+                                    <div class="hash-bits-label">二进制（64 bit，每 8 位分组）</div>
+                                    <div class="hash-bits-value mono" id="phashBits">--</div>
+                                    <div class="hash-bits-label">十六进制</div>
+                                    <div class="hash-bits-value mono" id="phashHex">--</div>
+                                </div>
+                                <canvas id="phashCanvas"></canvas>
+                            </div>
+                            <div class="hash-compare" id="phashCompare" style="display:none">
+                                <button class="cb-btn" id="phashMutateBtn">修改 1 采样点后重算</button>
+                                <button class="cb-btn" id="phashNoiseBtn">混入轻微噪声后重算</button>
+                                <div id="phashResult" class="stego-result-box" style="display:none"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="module-title"><span>&#128274;</span> 密码学哈希 SHA-256 <span class="module-tag">雪崩效应</span></div>
+                            <div class="hash-row">
+                                <button class="cb-btn primary" id="shaBtn">&#9654; 计算 SHA-256</button>
+                                <span class="hash-note">对解码后音频（统一为 16-bit WAV 字节）计算</span>
+                            </div>
+                            <div class="hash-sha" id="shaResult" style="display:none">
+                                <div class="hash-bits-label">原始文件 SHA-256</div>
+                                <div class="hash-bits-value mono sha-long" id="shaOriginal">--</div>
+                                <div class="hash-row" style="margin-top:10px">
+                                    <button class="cb-btn" id="shaMutateBtn">修改 1 采样点后重算</button>
+                                    <span class="hash-note" id="shaDiffNote" style="display:none">相差 <strong id="shaDiffCount">--</strong> bit / 256</span>
+                                </div>
+                                <div class="hash-bits-label" id="shaMutatedLabel" style="display:none">修改后的 SHA-256</div>
+                                <div class="hash-bits-value mono sha-long" id="shaMutated">--</div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="module-title"><span>&#127925;</span> 频谱指纹匹配 <span class="module-tag">Shazam 简化版</span></div>
+                            <div class="hash-row">
+                                <button class="cb-btn primary" id="fpBuildBtn">&#9654; 提取参考指纹</button>
+                                <span class="hash-note" id="fpInfo">分帧 → FFT → 峰值对 → 哈希表</span>
+                            </div>
+                            <div class="hash-row" id="fpQueryRow" style="display:none">
+                                <label class="fp-slider-label">查询片段起始</label>
+                                <input type="range" id="fpStartSlider" min="0" max="0" step="0.5" value="0">
+                                <span class="value" id="fpStartDisplay">0:00</span>
+                                <button class="cb-btn primary" id="fpMatchBtn">&#128269; 匹配 3 秒片段</button>
+                            </div>
+                            <div id="fpResult" class="stego-result-box" style="display:none"></div>
+                            <canvas id="fpCanvas"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- ④ 洞察 -->
+                    <section class="wizard-panel" data-panel="3">
+                        <div class="insight-card">
+                            <div class="insight-kicker">Insight &#183; 密码学映射</div>
+                            <h3>鲁棒与雪崩：一枚硬币的两面</h3>
+                            <p>你刚刚亲眼看到：pHash 面对微小扰动几乎不变（<b>相似内容 &#8594; 相似指纹</b>），而 SHA-256 改 1 个采样点就面目全非（<b>任何改动 &#8594; 完全不同指纹</b>）。这不是缺点，而是两种用途。</p>
+                            <ul class="insight-points">
+                                <li><span class="li-num">1</span><span><b>感知哈希</b>用在做「内容相似度」：找歌、去重、鉴定音频。</span></li>
+                                <li><span class="li-num">2</span><span><b>密码学哈希</b>用在「完整性校验」：文件被篡改任何一比特都能发现。</span></li>
+                                <li><span class="li-num">3</span><span><b>单向性</b>：无论哈希还是指纹，都「只能正向计算、无法逆向还原」—— 这就是单向函数。</span></li>
+                            </ul>
+                            <div class="insight-cta">
+                                <button class="complete-btn" data-complete="hash">&#10004; 标记本工作台完成</button>
+                                <span class="hash-note">完成后将计入左侧学习进度</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="wizard-footer">
+                    <button class="cb-btn wizard-prev">&#8592; 上一步</button>
+                    <span class="wizard-count">步骤 <strong>1</strong> / 4</span>
+                    <button class="cb-btn primary wizard-next">下一步 &#8594;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Tab: 替代密码 ============ -->
+        <div class="tab-content" id="tabSub">
+            <div class="module-head">
+                <div class="module-head-title"><span class="module-icon">&#9838;</span> 单表替代密码 <span class="module-head-tag">第 5 周</span></div>
+                <div class="module-head-sub">换名字不换频率 —— 用音乐凯撒与仿射密码，亲手体会频率分析为什么能击破所有单表替代。</div>
+            </div>
+
+            <div class="card">
+                <div class="module-title"><span>&#9834;</span> 加密 <span class="module-tag">音乐凯撒 / 仿射</span></div>
+                <div class="sub-enc">
+                    <div class="sub-block">
+                        <label>明文（仅 A&#8211;Z，空格为休止符）</label>
+                        <textarea id="subPlain">THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG</textarea>
+                    </div>
+                    <div class="sub-block">
+                        <label>加密方法</label>
+                        <select id="subMethod">
+                            <option value="caesar">凯撒密码（C = P + k）</option>
+                            <option value="affine">仿射密码（C = a&#183;P + b）</option>
+                        </select>
+                        <div class="sub-key" id="subKeyCaesar">
+                            <div class="sub-key-row">
+                                <label class="fp-slider-label">密钥 k（0&#8211;25）</label>
+                                <input type="range" id="subK" min="0" max="25" value="3" step="1">
+                                <span class="value" id="subKDisplay">3</span>
+                            </div>
+                        </div>
+                        <div class="sub-key" id="subKeyAffine" style="display:none">
+                            <div class="sub-key-row">
+                                <label class="fp-slider-label">乘数 a（需与 26 互质）</label>
+                                <select id="subA">
+                                    <option value="5">5（经典）</option>
+                                    <option value="1">1</option>
+                                    <option value="3">3</option>
+                                    <option value="7">7</option>
+                                    <option value="9">9</option>
+                                    <option value="11">11</option>
+                                    <option value="15">15</option>
+                                    <option value="17">17</option>
+                                    <option value="19">19</option>
+                                    <option value="21">21</option>
+                                    <option value="23">23</option>
+                                    <option value="25">25</option>
+                                </select>
+                            </div>
+                            <div class="sub-key-row">
+                                <label class="fp-slider-label">加数 b（0&#8211;25）</label>
+                                <input type="range" id="subB" min="0" max="25" value="8" step="1">
+                                <span class="value" id="subBDisplay">8</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sub-block">
+                        <button class="cb-btn primary" id="subEncryptBtn">&#128274; 加密并生成密文音乐</button>
+                        <label style="margin-top:10px">密文</label>
+                        <div class="cb-seq mono" id="subCipher">--</div>
+                        <label style="margin-top:10px">音符序列（密文字母 &#8594; 音高）</label>
+                        <div class="cb-seq" id="subNotes">--</div>
+                        <button class="cb-btn primary" id="subPlayBtn">&#9654; 播放密文音乐</button>
+                    </div>
+                </div>
+                <div class="sub-strip" id="subStrip"></div>
+                <div class="piano-hint">每个密文字母按「音乐密码本」映射为固定音高（A&#8211;U&#8594;白键，V&#8211;Z&#8594;黑键）。密钥空间：凯撒仅 26 种，仿射 312 种，任意单表替代 &#8776; 4&#215;10&#178;&#8310; 种 —— 但频率分析可全部击破。</div>
+            </div>
+
+            <div class="card">
+                <div class="module-title"><span>&#128202;</span> 频率分析破解 <span class="module-tag">单表替代保留字母频率</span></div>
+                <div class="sub-freq-wrap">
+                    <canvas id="subFreqCanvas"></canvas>
+                    <span class="hash-note" id="subFreqSummary">加密后自动统计密文字母频率（蓝柱），与英语字母频率参考（灰柱）对比 —— 形状几乎相同，只是字母被「换名字」了。</span>
+                </div>
+                <div class="sub-crack">
+                    <button class="cb-btn primary" id="subCrackBtn">&#128270; 自动破解（尝试全部 312 种仿射密钥）</button>
+                    <div id="subCrackResult" class="stego-result-box" style="display:none"></div>
+                </div>
+                <div class="sub-guess" id="subGuessWrap" style="display:none">
+                    <div class="sub-guess-title">交互式猜测映射（拖动下拉框修正自动破解的结果）</div>
+                    <div class="sub-guess-grid" id="subGuessGrid"></div>
+                    <div class="sub-recover">
+                        <div class="sub-recover-row">
+                            <label><input type="checkbox" id="subShowAnswer"> 显示原始明文对照</label>
+                            <span class="hash-note" id="subRecoverScore"></span>
+                        </div>
+                        <label style="font-size:12px;color:var(--text-2)">恢复的明文预览（修改猜测后实时更新）</label>
+                        <div class="cb-seq mono" id="subRecoverText">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Tab: 维吉尼亚 ============ -->
+        <div class="tab-content" id="tabVig">
+            <div class="module-head">
+                <div class="module-head-title"><span class="module-icon">&#9837;</span> 维吉尼亚密码 <span class="module-head-tag">第 6 周</span></div>
+                <div class="module-head-sub">多个凯撒轮换，把字母分布「压平」—— 用重合指数与卡西斯基测试，把「不可破译」的密码一步步拆解。</div>
+            </div>
+
+            <div class="card">
+                <div class="module-title"><span>&#9837;</span> 维吉尼亚加密 <span class="module-tag">多表替代 · 密钥词循环移位</span></div>
+                <div class="sub-enc">
+                    <div class="sub-block">
+                        <label>明文（仅 A&#8211;Z，空格为休止符）</label>
+                        <textarea id="vigPlain">THERE ARE A GREAT MANY FLOWERS GROWING BESIDE THE OLD STONE BRIDGE WHERE THE SECRET PATH MEETS THE WIDE RIVER AND THE VILLAGERS MEET EVERY MORNING TO WATCH THE WOODEN BOATS CARRY GOODS FROM THE HARBOR TO THE MARKET AND BACK AGAIN BEFORE NOON</textarea>
+                    </div>
+                    <div class="sub-block">
+                        <label>密钥词（字母）</label>
+                        <input type="text" id="vigKey" value="GARDEN" placeholder="例如 GARDEN / SECRET">
+                        <div class="sub-key">
+                            <div class="sub-key-row">
+                                <label class="fp-slider-label">维吉尼亚公式</label>
+                                <span class="hash-note">C = P + 密钥字母（循环），第 i 位用第 (i mod m) 个密钥字母移位</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sub-block">
+                        <button class="cb-btn primary" id="vigEncryptBtn">&#128274; 加密并生成密文音乐</button>
+                        <label style="margin-top:10px">密文</label>
+                        <div class="cb-seq mono" id="vigCipher">--</div>
+                        <label style="margin-top:10px">音符序列（密文字母 &#8594; 音高）</label>
+                        <div class="cb-seq" id="vigNotes">--</div>
+                        <button class="cb-btn primary" id="vigPlayBtn">&#9654; 播放密文音乐</button>
+                    </div>
+                </div>
+                <div class="sub-strip" id="vigStrip"></div>
+                <div class="piano-hint">与单表替代不同：同一个明文字母在不同位置由不同的密钥字母移位，密文音乐因此「打散」了明文特征 —— 单表频率分析失效，必须改用多表攻击。</div>
+            </div>
+
+            <div class="card">
+                <div class="module-title"><span>&#128202;</span> 频率分析攻击 <span class="module-tag">重合指数 IC + 卡西斯基测试</span></div>
+                <div class="sub-freq-wrap">
+                    <canvas id="vigFreqCanvas"></canvas>
+                    <span class="hash-note" id="vigFreqNote">加密后自动统计密文字母频率：柱形越均匀（越接近灰柱高度相近），说明被「压平」得越厉害。</span>
+                </div>
+                <div class="sub-crack">
+                    <button class="cb-btn primary" id="vigAnalyzeBtn">&#128270; 检测密钥长度（IC + 卡西斯基）</button>
+                    <canvas id="vigIcCanvas"></canvas>
+                    <div id="vigAnalyzeResult" class="stego-result-box" style="display:none"></div>
+                </div>
+                <div class="sub-guess" id="vigRecoverWrap" style="display:none">
+                    <div class="sub-guess-title">恢复密钥与明文（密钥长度可手动调整）</div>
                     <div class="sub-recover-row">
-                        <label><input type="checkbox" id="subShowAnswer"> 显示原始明文对照</label>
-                        <span class="hash-note" id="subRecoverScore"></span>
+                        <label class="fp-slider-label">密钥长度 m</label>
+                        <input type="range" id="vigKeyLen" min="1" max="26" value="6" step="1">
+                        <span class="value" id="vigKeyLenDisplay">6</span>
                     </div>
-                    <label style="font-size:12px;color:#6b7280">恢复的明文预览（修改猜测后实时更新）</label>
-                    <div class="cb-seq mono" id="subRecoverText">--</div>
+                    <label style="font-size:12px;color:var(--text-2)">逐列频率分析恢复的密钥</label>
+                    <div class="cb-seq mono" id="vigRecoverKey">--</div>
+                    <label style="font-size:12px;color:var(--text-2)">用恢复密钥解出的明文</label>
+                    <div class="cb-seq mono" id="vigRecoverText">--</div>
+                    <div class="sub-recover-row" style="margin-top:8px">
+                        <label><input type="checkbox" id="vigShowAnswer"> 显示原文对照</label>
+                        <span class="hash-note" id="vigRecoverStatus"></span>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- ============ Tab: Vigenere ============ -->
-    <div class="tab-content" id="tabVig">
-        <div class="card">
-            <div class="module-title"><span>&#9837;</span> 维吉尼亚加密 <span class="module-tag">多表替代 · 密钥词循环移位</span></div>
-            <div class="sub-enc">
-                <div class="sub-block">
-                    <label>明文（仅 A&#8211;Z，空格为休止符）</label>
-                    <textarea id="vigPlain">THERE ARE A GREAT MANY FLOWERS GROWING BESIDE THE OLD STONE BRIDGE WHERE THE SECRET PATH MEETS THE WIDE RIVER AND THE VILLAGERS MEET EVERY MORNING TO WATCH THE WOODEN BOATS CARRY GOODS FROM THE HARBOR TO THE MARKET AND BACK AGAIN BEFORE NOON</textarea>
-                </div>
-                <div class="sub-block">
-                    <label>密钥词（字母）</label>
-                    <input type="text" id="vigKey" value="GARDEN" placeholder="例如 GARDEN / SECRET">
-                    <div class="sub-key">
-                        <div class="sub-key-row">
-                            <label class="fp-slider-label">维吉尼亚公式</label>
-                            <span class="hash-note">C = P + 密钥字母（循环），第 i 位用第 (i mod m) 个密钥字母移位</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="sub-block">
-                    <button class="cb-btn primary" id="vigEncryptBtn">&#128274; 加密并生成密文音乐</button>
-                    <label style="margin-top:10px">密文</label>
-                    <div class="cb-seq mono" id="vigCipher">--</div>
-                    <label style="margin-top:10px">音符序列（密文字母 &#8594; 音高）</label>
-                    <div class="cb-seq" id="vigNotes">--</div>
-                    <button class="cb-btn primary" id="vigPlayBtn">&#9654; 播放密文音乐</button>
-                </div>
-            </div>
-            <div class="sub-strip" id="vigStrip"></div>
-            <div class="piano-hint">与单表替代不同：同一个明文字母在不同位置由不同的密钥字母移位，密文音乐因此「打散」了明文特征 —— 单表频率分析失效，必须改用多表攻击。</div>
-        </div>
+    </div><!-- /workspace -->
+</main>
 
-        <div class="card">
-            <div class="module-title"><span>&#128202;</span> 频率分析攻击 <span class="module-tag">重合指数 IC + 卡西斯基测试</span></div>
-            <div class="sub-freq-wrap">
-                <canvas id="vigFreqCanvas"></canvas>
-                <span class="hash-note" id="vigFreqNote">加密后自动统计密文字母频率：柱形越均匀（越接近灰柱高度相近），说明被「压平」得越厉害。</span>
-            </div>
-            <div class="sub-crack">
-                <button class="cb-btn primary" id="vigAnalyzeBtn">&#128270; 检测密钥长度（IC + 卡西斯基）</button>
-                <canvas id="vigIcCanvas"></canvas>
-                <div id="vigAnalyzeResult" class="stego-result-box" style="display:none"></div>
-            </div>
-            <div class="sub-guess" id="vigRecoverWrap" style="display:none">
-                <div class="sub-guess-title">恢复密钥与明文（密钥长度可手动调整）</div>
-                <div class="sub-recover-row">
-                    <label class="fp-slider-label">密钥长度 m</label>
-                    <input type="range" id="vigKeyLen" min="1" max="26" value="6" step="1">
-                    <span class="value" id="vigKeyLenDisplay">6</span>
-                </div>
-                <label style="font-size:12px;color:#6b7280">逐列频率分析恢复的密钥</label>
-                <div class="cb-seq mono" id="vigRecoverKey">--</div>
-                <label style="font-size:12px;color:#6b7280">用恢复密钥解出的明文</label>
-                <div class="cb-seq mono" id="vigRecoverText">--</div>
-                <div class="sub-recover-row" style="margin-top:8px">
-                    <label><input type="checkbox" id="vigShowAnswer"> 显示原文对照</label>
-                    <span class="hash-note" id="vigRecoverStatus"></span>
-                </div>
-            </div>
+<!-- ==================== 首次使用引导遮罩 ==================== -->
+<div class="onboarding" id="onboarding">
+    <div class="onboarding-card">
+        <span class="onboarding-badge">&#127911; 快速上手</span>
+        <h2>欢迎来到 CryptoPhonic</h2>
+        <p>这里把密码学变成可以听的实验。三次点击，就能开始你的第一段「音乐密信」旅程。</p>
+        <ul class="onb-steps">
+            <li class="onb-step"><span class="onb-num">1</span><div><b>从学习路线出发</b><p>课程地图按周排好，点击任意模块卡片即可进入对应工作台。</p></div></li>
+            <li class="onb-step"><span class="onb-num">2</span><div><b>每个工作台有四步</b><p>① 概念 &#8594; ② 观察 &#8594; ③ 实验 &#8594; ④ 洞察，一步步跟着做即可。</p></div></li>
+            <li class="onb-step"><span class="onb-num">3</span><div><b>完成即打勾</b><p>完成每个工作台后标记完成，左侧进度会记录你的学习足迹。</p></div></li>
+        </ul>
+        <div class="onboarding-actions">
+            <button class="cb-btn" id="onbClose">稍后再说</button>
+            <button class="complete-btn" id="onbStart">&#9654; 开始学习</button>
         </div>
     </div>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <script src="js/fft.js"></script>
 <script src="js/utils.js"></script>
@@ -483,6 +701,7 @@
 <script src="js/hashing.js"></script>
 <script src="js/substitution.js"></script>
 <script src="js/vigen.js"></script>
+<script src="js/wizard.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
