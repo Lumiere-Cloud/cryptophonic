@@ -1,2 +1,12 @@
 PLAN.md
 \others
+CryptoPhonic.zip
+node_modules
+\dist
+.vite
+*.log
+*.tsbuildinfo
+\test-appdata
+\uploads
+src-tauri/icons/icon-source.*
+\env
