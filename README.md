@@ -4,7 +4,11 @@
 
 **核心理念**：音乐与密码学在信息处理上遵循"编码 → 变换 → 传输 → 提取 → 解码"的**相同范式**。本项目构建了一套**音乐—密码学结构类比类比体系**，将信号载体、编码逻辑、隐藏机制、校验原理、变换规则五个维度一一对应，把抽象的密码学知识点转译为可交互的音乐视听实验。降低认知门槛，激发学习兴趣。
 
-**技术约束**：纯原生 JavaScript（零依赖）、Web Audio API、Canvas 2D，浏览器打开即用。
+**技术约束**：纯原生 JavaScript（零依赖）、Web Audio API、Canvas 2D，浏览器打开即用。  
+
+体验地址：https://ali.jiguangxing.xyz/sites/cryptophonic-v1/  
+
+备用地址：https://cryptophonic.netlify.app/  
 
 ---
 
